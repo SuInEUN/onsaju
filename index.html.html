@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>온사주 · 정밀 사주 만세력 &amp; 사주 풀이</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg-page: #f5f4f0;
+      --bg-surface: #ffffff;
+      --bg-card: #f3f3f2;
+      --text-main: #222222;
+      --text-muted: #767676;
+      --accent-yellow: #f7b727;
+      --accent-yellow-hover: #eaa714;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Pastel Five Elements (오행) Palette */
+    .el-wood { background-color: #73ABC0; color: #1F363D; }
+    .el-fire { background-color: #E68383; color: #4A1F1F; }
+    .el-earth { background-color: #F9CC93; color: #4D3518; }
+    .el-metal { background-color: #D8D3CD; color: #2E2B28; }
+    .el-water { background-color: #A4A8B2; color: #22252D; }
+
+    /* Section Title with bold bottom underline */
+    .section-underline-title {
+      display: inline-block;
+      font-size: 16px;
+      font-weight: 700;
+      color: #222222;
+      border-bottom: 2px solid #222222;
+      padding-bottom: 2px;
+      line-height: 1.25;
+    }
+
+    /* Donut slice smooth interaction */
+    .donut-slice {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .donut-slice:hover {
+      opacity: 0.92;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes toastFade {
+      0% { opacity: 0; transform: translate(-50%, 10px); }
+      15% { opacity: 1; transform: translate(-50%, 0); }
+      85% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -6px); }
+    }
+    .toast-active {
+      animation: toastFade 2.3s ease forwards;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #d4d2cd; border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== GLOBAL WEBSITE HEADER / NAVBAR ==================== -->
+  <header class="sticky top-0 z-30 bg-[#f5f4f0]/90 backdrop-blur-md border-b border-neutral-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button id="nav-brand" type="button" class="flex items-center gap-2.5 text-left cursor-pointer group">
+        <div class="w-9 h-9 rounded-xl bg-[#2b2b2b] flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-[#f7b727]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2.25a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.061 1.06a.75.75 0 101.06 1.061l1.061-1.06zM21.75 12a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.061 1.06l1.06 1.061zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.227 17.834a.75.75 0 00-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.061l1.061-1.06zM4.5 12a.75.75 0 01-.75.75H2.25a.75.75 0 010-1.5h1.5A.75.75 0 014.5 12zM6.166 5.106a.75.75 0 00-1.06 1.06l1.06 1.061a.75.75 0 001.061-1.06l-1.06-1.061z" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-[16px] font-extrabold tracking-tight text-neutral-900 leading-none">온사주</div>
+          <div class="text-[10.5px] font-medium text-neutral-500 mt-0.5 hidden sm:block">정밀 천문 만세력</div>
+        </div>
+      </button>
+
+      <!-- Main Navigation -->
+      <nav class="flex items-center gap-1 sm:gap-1.5 bg-neutral-200/70 p-1 rounded-xl">
+        <button id="nav-home" type="button" class="nav-btn px-3 sm:px-4 py-1.5 rounded-lg text-[13px] font-bold bg-white text-neutral-900 shadow-sm transition cursor-pointer">
+          사주 보기
+        </button>
+        <button id="nav-result" type="button" class="nav-btn hidden px-3 sm:px-4 py-1.5 rounded-lg text-[13px] font-medium text-neutral-600 hover:text-neutral-900 transition cursor-pointer">
+          만세력 결과
+        </button>
+        <button id="nav-saved" type="button" class="nav-btn px-3 sm:px-4 py-1.5 rounded-lg text-[13px] font-medium text-neutral-600 hover:text-neutral-900 transition cursor-pointer">
+          저장함 <span id="nav-saved-count" class="ml-0.5 text-[11px] px-1.5 py-0.5 rounded-full bg-neutral-200 text-neutral-700 font-bold">0</span>
+        </button>
+        <button id="nav-guide" type="button" class="nav-btn hidden md:inline-flex px-3 sm:px-4 py-1.5 rounded-lg text-[13px] font-medium text-neutral-600 hover:text-neutral-900 transition cursor-pointer">
+          계산 기준
+        </button>
+      </nav>
+
+      <!-- Today's Iljin Badge (Desktop) -->
+      <div id="header-today-badge" class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-neutral-200/80 text-[12px] text-neutral-600 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <span class="w-2 h-2 rounded-full bg-[#f7b727]"></span>
+        <span id="header-today-text">오늘의 일진 불러오는 중...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <div class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: HOME / 사주 정보 입력 ==================== -->
+    <section id="view-home" class="space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+        <!-- Left Column: Hero Intro + Today's Iljin + Demo Presets -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Hero Headline -->
+          <div class="space-y-3 pt-1">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100/80 text-amber-900 text-[12px] font-semibold">
+              <span>24절기 천문 계산</span>
+              <span>·</span>
+              <span>한국 표준시 &amp; 지역시 보정</span>
+            </div>
+            <h1 class="text-[28px] sm:text-[34px] font-extrabold tracking-tight text-neutral-900 leading-[1.22]">
+              내 삶의 흐름을 읽는<br />
+              <span class="underline decoration-[#f7b727] decoration-4 underline-offset-4">정밀 사주 만세력</span>
+            </h1>
+            <p class="text-[14px] text-neutral-600 leading-relaxed">
+              생년월일시만 입력하면 사주팔자 원국, 천간·지지 작용, 17종 신살, 오행·십성 도넛 차트, 종합 사주 풀이와 10년 대운 흐름까지 한눈에 확인할 수 있습니다. 태어난 시간을 몰라도 삼주 기준으로 분석해 드립니다.
+            </p>
+          </div>
+
+          <!-- Today's Iljin Live Widget -->
+          <div class="bg-white rounded-3xl p-5 border border-neutral-200/80 shadow-[0_2px_10px_rgba(0,0,0,0.03)] space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="section-underline-title">오늘의 일진</h2>
+              <span id="today-date-label" class="text-[12px] text-neutral-500 font-medium"></span>
+            </div>
+            <div id="today-pillars-grid" class="grid grid-cols-3 gap-2 text-center"></div>
+            <p id="today-tip" class="text-[12.5px] text-neutral-600 bg-[#f8f8f7] rounded-xl px-3.5 py-2.5 leading-relaxed"></p>
+          </div>
+
+          <!-- Quick Demo Presets -->
+          <div class="bg-white rounded-3xl p-5 border border-neutral-200/80 shadow-[0_2px_10px_rgba(0,0,0,0.03)] space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[13px] font-bold text-neutral-800">빠른 체험 예시 명식</span>
+              <span class="text-[11.5px] text-neutral-400">클릭 시 바로 분석</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2">
+              <button id="btn-load-demo" type="button" class="px-3.5 py-2.5 rounded-2xl bg-[#f8f8f7] hover:bg-neutral-200/70 border border-neutral-200/60 text-left transition cursor-pointer">
+                <div class="text-[13px] font-bold text-neutral-900">도건 (경술일주)</div>
+                <div class="text-[11.5px] text-neutral-500 mt-0.5">양 2010.03.01 02:00 · 구미시</div>
+              </button>
+              <button id="btn-load-demo2" type="button" class="px-3.5 py-2.5 rounded-2xl bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200/70 text-left transition cursor-pointer">
+                <div class="text-[13px] font-bold text-neutral-900">경진일주 예시</div>
+                <div class="text-[11.5px] text-neutral-500 mt-0.5">양 2003.03.08 04:00 · 서울</div>
+              </button>
+              <button id="btn-load-demo3" type="button" class="sm:col-span-2 lg:col-span-1 xl:col-span-2 px-3.5 py-2.5 rounded-2xl bg-[#f8f8f7] hover:bg-neutral-200/70 border border-neutral-200/60 flex items-center justify-between transition cursor-pointer">
+                <div class="text-left">
+                  <div class="text-[13px] font-bold text-neutral-900">정묘일주 (시간 모름)</div>
+                  <div class="text-[11.5px] text-neutral-500 mt-0.5">임오년 병오월 정묘일 · 삼주 분석</div>
+                </div>
+                <span class="text-[11.5px] font-semibold text-neutral-500 shrink-0 ml-2">2002.06.28</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Input Form Card -->
+        <div class="lg:col-span-7">
+          <form id="panel-new" class="bg-white rounded-3xl p-5 sm:p-7 border border-neutral-200/80 shadow-[0_6px_24px_rgba(0,0,0,0.04)] space-y-5" novalidate>
+            <div class="flex items-center justify-between border-b border-neutral-100 pb-4">
+              <div>
+                <h2 class="text-[18px] font-bold text-neutral-900">사주 정보 입력</h2>
+                <p class="text-[12.5px] text-neutral-500 mt-0.5">입력하신 정보는 브라우저 내에서만 계산되며 서버로 전송되지 않습니다.</p>
+              </div>
+            </div>
+
+            <!-- 이름 + 성별 -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <div class="sm:col-span-7">
+                <label for="in-name" class="block text-[12.5px] font-semibold text-neutral-700 mb-1.5">이름 <span class="text-rose-500">*</span></label>
+                <input id="in-name" type="text" placeholder="예: 김민수" required maxlength="15"
+                  class="w-full px-4 py-2.5 rounded-xl bg-[#f8f8f7] border border-neutral-200 text-[14.5px] focus:bg-white focus:outline-none focus:border-neutral-400 transition" />
+              </div>
+              <div class="sm:col-span-5">
+                <span class="block text-[12.5px] font-semibold text-neutral-700 mb-1.5">성별</span>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="gender-m" class="py-2.5 rounded-xl border text-[14px] font-semibold transition bg-[#2b2b2b] text-white border-[#2b2b2b] cursor-pointer">남자</button>
+                  <button type="button" id="gender-f" class="py-2.5 rounded-xl border text-[14px] font-semibold transition bg-white text-neutral-600 border-neutral-200 cursor-pointer">여자</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 양력 / 음력 선택 -->
+            <div>
+              <span class="block text-[12.5px] font-semibold text-neutral-700 mb-1.5">달력 구분</span>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-cal="solar" class="cal-btn py-2.5 rounded-xl border text-[13px] font-semibold transition bg-[#2b2b2b] text-white border-[#2b2b2b] cursor-pointer">양력</button>
+                <button type="button" data-cal="lunar" class="cal-btn py-2.5 rounded-xl border text-[13px] font-medium transition bg-white text-neutral-600 border-neutral-200 cursor-pointer">음력(평달)</button>
+                <button type="button" data-cal="leap" class="cal-btn py-2.5 rounded-xl border text-[13px] font-medium transition bg-white text-neutral-600 border-neutral-200 cursor-pointer">음력(윤달)</button>
+              </div>
+            </div>
+
+            <!-- 생년월일 -->
+            <div>
+              <label class="block text-[12.5px] font-semibold text-neutral-700 mb-1.5">생년월일 (1920~2035)</label>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="relative">
+                  <input id="in-year" type="number" min="1920" max="2035" value="1995" required
+                    class="w-full px-3 py-2.5 pr-8 rounded-xl bg-[#f8f8f7] border border-neutral-200 text-[14.5px] text-center focus:bg-white focus:outline-none focus:border-neutral-400" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-neutral-400">년</span>
+                </div>
+                <div class="relative">
+                  <input id="in-month" type="number" min="1" max="12" value="5" required
+                    class="w-full px-3 py-2.5 pr-8 rounded-xl bg-[#f8f8f7] border border-neutral-200 text-[14.5px] text-center focus:bg-white focus:outline-none focus:border-neutral-400" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-neutral-400">월</span>
+                </div>
+                <div class="relative">
+                  <input id="in-day" type="number" min="1" max="31" value="15" required
+                    class="w-full px-3 py-2.5 pr-8 rounded-xl bg-[#f8f8f7] border border-neutral-200 text-[14.5px] text-center focus:bg-white focus:outline-none focus:border-neutral-400" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-neutral-400">일</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 태어난 시간 + 시간 모름 칸 -->
+            <div class="bg-[#f8f8f7] p-4 rounded-2xl border border-neutral-200/80 space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="text-[13px] font-semibold text-neutral-800">태어난 시간 (생시)</label>
+                <label for="in-unknown-time" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-neutral-200 hover:border-neutral-400 cursor-pointer select-none transition shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+                  <input id="in-unknown-time" type="checkbox" class="w-4 h-4 rounded accent-[#2b2b2b] cursor-pointer" />
+                  <span class="text-[12.5px] font-bold text-neutral-800">시간 모름</span>
+                </label>
+              </div>
+
+              <!-- Time Inputs Container -->
+              <div id="time-inputs-wrap" class="space-y-2.5">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div class="relative">
+                    <input id="in-hour" type="number" min="0" max="23" value="10"
+                      class="w-full px-3 py-2.5 pr-8 rounded-xl bg-white border border-neutral-200 text-[14.5px] text-center focus:outline-none focus:border-neutral-400" />
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-neutral-400">시</span>
+                  </div>
+                  <div class="relative">
+                    <input id="in-minute" type="number" min="0" max="59" value="30"
+                      class="w-full px-3 py-2.5 pr-8 rounded-xl bg-white border border-neutral-200 text-[14.5px] text-center focus:outline-none focus:border-neutral-400" />
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-neutral-400">분</span>
+                  </div>
+                </div>
+
+                <!-- 12시진 빠른 선택 -->
+                <select id="in-sijin" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-neutral-200 text-[13px] text-neutral-600 focus:outline-none focus:border-neutral-400">
+                  <option value="">12시진으로 빠르게 선택하기...</option>
+                  <option value="0:0">자시 (子時) · 23:30 ~ 01:29</option>
+                  <option value="2:0">축시 (丑時) · 01:30 ~ 03:29</option>
+                  <option value="4:0">인시 (寅時) · 03:30 ~ 05:29</option>
+                  <option value="6:0">묘시 (卯時) · 05:30 ~ 07:29</option>
+                  <option value="8:0">진시 (辰時) · 07:30 ~ 09:29</option>
+                  <option value="10:0">사시 (巳時) · 09:30 ~ 11:29</option>
+                  <option value="12:0">오시 (午時) · 11:30 ~ 13:29</option>
+                  <option value="14:0">미시 (未時) · 13:30 ~ 15:29</option>
+                  <option value="16:0">신시 (申時) · 15:30 ~ 17:29</option>
+                  <option value="18:0">유시 (酉時) · 17:30 ~ 19:29</option>
+                  <option value="20:0">술시 (戌時) · 19:30 ~ 21:29</option>
+                  <option value="22:0">해시 (亥時) · 21:30 ~ 23:29</option>
+                </select>
+              </div>
+
+              <!-- Unknown Time Notice -->
+              <div id="unknown-time-notice" class="hidden text-[12.5px] text-neutral-600 bg-white border border-neutral-200/80 px-3.5 py-2.5 rounded-xl leading-relaxed">
+                태어난 시간을 모르는 경우 <strong>삼주(년·월·일 6글자)</strong> 기준으로 만세력, 신살, 오행·십성 비율 및 사주 풀이를 정확히 제공합니다.
+              </div>
+            </div>
+
+            <!-- 출생 지역 + 자시 기준 -->
+            <div id="city-section" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="in-city" class="block text-[12.5px] font-semibold text-neutral-700 mb-1.5">출생 지역 (지역시 보정)</label>
+                <select id="in-city" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f8f8f7] border border-neutral-200 text-[13.5px] focus:bg-white focus:outline-none focus:border-neutral-400">
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+              <div>
+                <span class="block text-[12.5px] font-semibold text-neutral-700 mb-1.5">자시(23시) 일주 기준</span>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" data-jasi="yaja" class="jasi-btn py-2.5 px-2 rounded-xl border text-[12px] font-semibold transition bg-[#2b2b2b] text-white border-[#2b2b2b] cursor-pointer">야자시 (00시)</button>
+                  <button type="button" data-jasi="jeong" class="jasi-btn py-2.5 px-2 rounded-xl border text-[12px] font-medium transition bg-white text-neutral-600 border-neutral-200 cursor-pointer">정자시 (23시)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Error message box -->
+            <div id="form-error" class="hidden text-[13px] text-rose-600 bg-rose-50 border border-rose-200 px-4 py-3 rounded-xl font-medium"></div>
+
+            <!-- Primary Submit CTA -->
+            <button type="submit" class="w-full py-4 rounded-2xl bg-[#f7b727] hover:bg-[#eaa714] active:scale-[0.99] text-neutral-900 font-extrabold text-[16px] shadow-sm transition cursor-pointer">
+              사주 만세력 &amp; 풀이 보기
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Website Feature Highlights Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="bg-white/80 rounded-2xl p-5 border border-neutral-200/70 space-y-1.5">
+          <div class="text-[14px] font-bold text-neutral-900">1. 천문 24절기 &amp; 역사 표준시</div>
+          <p class="text-[12.5px] text-neutral-600 leading-relaxed">태양 황경(Meeus) 계산으로 12절입 시각을 분 단위로 산출하며, 1954~1961 UTC+8:30 및 한국 서머타임을 자동 보정합니다.</p>
+        </div>
+        <div class="bg-white/80 rounded-2xl p-5 border border-neutral-200/70 space-y-1.5">
+          <div class="text-[14px] font-bold text-neutral-900">2. 17종 신살 &amp; 천간·지지 작용</div>
+          <p class="text-[12.5px] text-neutral-600 leading-relaxed">천을귀인·정록·문곡귀인·도화·현침·괴강 등 17종 신살과 합·충·형·파·해·원진·공망을 원국 위치별로 직관적으로 보여줍니다.</p>
+        </div>
+        <div class="bg-white/80 rounded-2xl p-5 border border-neutral-200/70 space-y-1.5">
+          <div class="text-[14px] font-bold text-neutral-900">3. 오행·십성 차트 &amp; 대운 흐름</div>
+          <p class="text-[12.5px] text-neutral-600 leading-relaxed">합화 오행 변화를 실시간 토글할 수 있는 도넛 차트와 일주 기질, 직업·재물·연애·올해 운세 및 10년 대운 타임라인을 제공합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: 만세력 & 사주 풀이 대시보드 ==================== -->
+    <section id="view-result" class="hidden space-y-5">
+      <!-- Top Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl px-4 py-3 border border-neutral-200/80 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
+        <div class="flex items-center gap-2.5">
+          <button id="btn-back-input" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 text-[13px] font-semibold text-neutral-700 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+            <span>새 사주 입력</span>
+          </button>
+          <span class="text-neutral-300 hidden sm:inline">|</span>
+          <h2 id="header-name" class="text-[17px] font-extrabold text-neutral-900">도건</h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-copy-summary" type="button" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 text-[12.5px] font-semibold text-neutral-700 transition cursor-pointer">
+            결과 복사
+          </button>
+          <button id="btn-save-profile" type="button" class="px-4 py-2 rounded-xl bg-[#f7b727] hover:bg-[#eaa714] active:scale-[0.99] text-neutral-900 font-bold text-[13px] shadow-sm transition cursor-pointer">
+            명식 저장하기
+          </button>
+        </div>
+      </div>
+
+      <!-- 2-Column Responsive Website Dashboard -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+
+        <!-- LEFT COLUMN (Sticky on Desktop): Profile + 만세력 4주 표 -->
+        <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-5">
+          <!-- 1. Profile Summary Card -->
+          <div class="bg-white rounded-3xl p-5 border border-neutral-200/80 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex flex-col items-center text-center">
+            <div id="avatar-container" class="w-[82px] h-[82px] rounded-full flex items-center justify-center mb-2.5 shadow-sm border border-neutral-200/70 bg-[#f2eded]"></div>
+            <div id="ilju-label" class="text-[17px] font-bold text-neutral-800 underline decoration-neutral-400 underline-offset-4 mb-2"></div>
+            <div class="space-y-0.5 text-[12.5px] text-neutral-500 leading-relaxed">
+              <p id="meta-solar"></p>
+              <p id="meta-lunar"></p>
+              <p>
+                <button id="btn-toggle-solar-time" type="button" class="underline decoration-neutral-400 underline-offset-2 hover:text-neutral-900 transition cursor-pointer"></button>
+              </p>
+              <p id="meta-extra-notice" class="hidden text-[11.5px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-2 mt-2 leading-snug text-left"></p>
+            </div>
+          </div>
+
+          <!-- 2. 만세력 4주 표 Card -->
+          <div class="bg-[#f3f3f2] rounded-3xl p-4 border border-neutral-200/70 shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
+            <div class="grid grid-cols-[44px_1fr_1fr_1fr_1fr] gap-x-2 items-center text-center">
+              <div></div>
+              <div class="text-[12px] text-neutral-500 font-medium pb-2">생시</div>
+              <div class="text-[12px] text-neutral-500 font-medium pb-2">생일</div>
+              <div class="text-[12px] text-neutral-500 font-medium pb-2">생월</div>
+              <div class="text-[12px] text-neutral-500 font-medium pb-2">생년</div>
+
+              <div class="col-span-5 h-px bg-neutral-200/90 mb-2"></div>
+
+              <!-- 천간 십성 -->
+              <div class="text-[11px] text-neutral-500 underline decoration-neutral-300 underline-offset-2 py-1.5">십성</div>
+              <div id="c-stem-tg-0" class="text-[12.5px] font-medium text-neutral-700 py-1.5"></div>
+              <div id="c-stem-tg-1" class="text-[12.5px] font-medium text-neutral-700 py-1.5"></div>
+              <div id="c-stem-tg-2" class="text-[12.5px] font-medium text-neutral-700 py-1.5"></div>
+              <div id="c-stem-tg-3" class="text-[12.5px] font-medium text-neutral-700 py-1.5"></div>
+
+              <!-- 천간 Cards -->
+              <div class="text-[11px] text-neutral-500 underline decoration-neutral-300 underline-offset-2">천간</div>
+              <div id="c-stem-card-0" class="py-1"></div>
+              <div id="c-stem-card-1" class="py-1"></div>
+              <div id="c-stem-card-2" class="py-1"></div>
+              <div id="c-stem-card-3" class="py-1"></div>
+
+              <!-- 지지 Cards -->
+              <div class="text-[11px] text-neutral-500 underline decoration-neutral-300 underline-offset-2">지지</div>
+              <div id="c-branch-card-0" class="py-1"></div>
+              <div id="c-branch-card-1" class="py-1"></div>
+              <div id="c-branch-card-2" class="py-1"></div>
+              <div id="c-branch-card-3" class="py-1"></div>
+
+              <!-- 지지 십성 -->
+              <div class="text-[11px] text-neutral-500 underline decoration-neutral-300 underline-offset-2 py-2">십성</div>
+              <div id="c-branch-tg-0" class="text-[12.5px] font-medium text-neutral-700 py-2"></div>
+              <div id="c-branch-tg-1" class="text-[12.5px] font-medium text-neutral-700 py-2"></div>
+              <div id="c-branch-tg-2" class="text-[12.5px] font-medium text-neutral-700 py-2"></div>
+              <div id="c-branch-tg-3" class="text-[12.5px] font-medium text-neutral-700 py-2"></div>
+
+              <div class="col-span-5 h-px bg-neutral-200/80"></div>
+
+              <!-- 지장간 -->
+              <div class="text-[11px] text-neutral-500 underline decoration-neutral-300 underline-offset-2 py-2">지장간</div>
+              <div id="c-hidden-0" class="text-[12px] text-neutral-600 py-2 tracking-wide"></div>
+              <div id="c-hidden-1" class="text-[12px] text-neutral-600 py-2 tracking-wide"></div>
+              <div id="c-hidden-2" class="text-[12px] text-neutral-600 py-2 tracking-wide"></div>
+              <div id="c-hidden-3" class="text-[12px] text-neutral-600 py-2 tracking-wide"></div>
+
+              <div class="col-span-5 h-px bg-neutral-200/80"></div>
+
+              <!-- 12운성 -->
+              <div class="text-[11px] text-neutral-500 underline decoration-neutral-300 underline-offset-2 py-2">12운성</div>
+              <div id="c-stage-0" class="text-[12px] text-neutral-700 py-2"></div>
+              <div id="c-stage-1" class="text-[12px] text-neutral-700 py-2"></div>
+              <div id="c-stage-2" class="text-[12px] text-neutral-700 py-2"></div>
+              <div id="c-stage-3" class="text-[12px] text-neutral-700 py-2"></div>
+
+              <div class="col-span-5 h-px bg-neutral-200/80"></div>
+
+              <!-- 12신살 -->
+              <div class="text-[11px] text-neutral-500 underline decoration-neutral-300 underline-offset-2 py-2">12신살</div>
+              <div id="c-sinsal-0" class="text-[12px] text-neutral-700 py-2"></div>
+              <div id="c-sinsal-1" class="text-[12px] text-neutral-700 py-2"></div>
+              <div id="c-sinsal-2" class="text-[12px] text-neutral-700 py-2"></div>
+              <div id="c-sinsal-3" class="text-[12px] text-neutral-700 py-2"></div>
+            </div>
+            <p class="text-[11px] text-neutral-400 text-center mt-2">각 천간·지지 글자를 클릭하면 상세 풀이를 확인할 수 있어요.</p>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Detailed Analysis Cards -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- 3. 천간 지지 작용 Card -->
+          <div class="bg-[#f3f3f2] rounded-3xl p-5 border border-neutral-200/70">
+            <h3 class="section-underline-title mb-3.5">천간 지지 작용</h3>
+            <div id="interaction-pills" class="flex flex-wrap gap-1.5 mb-3.5"></div>
+            <div id="interaction-result" class="text-[13.5px] text-neutral-700 min-h-[36px] leading-relaxed bg-white/80 rounded-2xl p-3.5 border border-[#eae7e2]"></div>
+          </div>
+
+          <!-- 4. 신살 Card -->
+          <div class="bg-[#f3f3f2] rounded-3xl p-5 border border-neutral-200/70 space-y-3">
+            <div class="flex items-center gap-2">
+              <h3 class="section-underline-title">신살</h3>
+              <button id="btn-sinsal-help" type="button" aria-label="신살 판별 기준 안내"
+                class="w-4 h-4 rounded-full bg-neutral-400/80 hover:bg-neutral-500 text-white text-[10px] font-bold flex items-center justify-center transition cursor-pointer">
+                ?
+              </button>
+            </div>
+            <div id="sinsal-summary-list" class="text-[13.5px] text-neutral-700 leading-relaxed"></div>
+            <div class="bg-white rounded-2xl p-4 border border-[#eae7e2]">
+              <div class="grid grid-cols-[36px_1fr_1fr_1fr_1fr] gap-x-2 text-center items-start">
+                <div></div>
+                <div class="text-[11.5px] text-neutral-400 font-medium pb-2">생시</div>
+                <div class="text-[11.5px] text-neutral-400 font-medium pb-2">생일</div>
+                <div class="text-[11.5px] text-neutral-400 font-medium pb-2">생월</div>
+                <div class="text-[11.5px] text-neutral-400 font-medium pb-2">생년</div>
+
+                <!-- 천간 행 -->
+                <div class="text-[11.5px] text-neutral-400 font-medium pt-2.5">천간</div>
+                <div id="ss-stem-0" class="pb-3"></div>
+                <div id="ss-stem-1" class="pb-3"></div>
+                <div id="ss-stem-2" class="pb-3"></div>
+                <div id="ss-stem-3" class="pb-3"></div>
+
+                <!-- 지지 행 -->
+                <div class="text-[11.5px] text-neutral-400 font-medium pt-2.5">지지</div>
+                <div id="ss-branch-0"></div>
+                <div id="ss-branch-1"></div>
+                <div id="ss-branch-2"></div>
+                <div id="ss-branch-3"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. 오행 & 십성 도넛 차트 Card -->
+          <div class="bg-[#f3f3f2] rounded-3xl p-5 border border-neutral-200/70 space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="flex flex-col">
+                <div class="mb-2"><h3 class="section-underline-title">오행</h3></div>
+                <div id="donut-oheng" class="w-full flex justify-center items-center py-1"></div>
+                <div id="donut-oheng-caption" class="text-[12px] text-neutral-600 font-medium text-center min-h-[18px] mt-1"></div>
+              </div>
+              <div class="flex flex-col">
+                <div class="mb-2"><h3 class="section-underline-title">십성</h3></div>
+                <div id="donut-sipsung" class="w-full flex justify-center items-center py-1"></div>
+                <div id="donut-sipsung-caption" class="text-[12px] text-neutral-600 font-medium text-center min-h-[18px] mt-1"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-neutral-200/80">
+              <label for="chk-hab-oheng" class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input id="chk-hab-oheng" type="checkbox" class="w-4 h-4 rounded border-neutral-400 accent-[#2b2b2b] cursor-pointer" />
+                <span class="text-[13px] font-medium text-neutral-700">합에 따른 오행 변화 적용</span>
+              </label>
+              <button id="btn-hab-help" type="button" aria-label="합에 따른 오행 변화 설명"
+                class="w-5 h-5 rounded-full bg-neutral-400/80 hover:bg-neutral-500 text-white text-[11px] font-bold flex items-center justify-center transition cursor-pointer">
+                ?
+              </button>
+            </div>
+            <div id="hab-applied-badges" class="hidden flex-wrap gap-1.5"></div>
+            <div id="donut-detail-chips" class="flex flex-wrap gap-1.5"></div>
+            <div id="el-summary" class="text-[13px] text-neutral-700 bg-white/90 p-3.5 rounded-2xl border border-[#eae7e2] leading-relaxed space-y-1"></div>
+          </div>
+
+          <!-- 6. 일주 성격 & 타고난 기질 Card -->
+          <div class="bg-white rounded-3xl p-5 border border-neutral-200/80 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+            <h3 class="section-underline-title mb-3">일주 성격 &amp; 타고난 기질</h3>
+            <div id="reading-ilju" class="text-[14px] text-neutral-700 leading-relaxed space-y-2.5"></div>
+          </div>
+
+          <!-- 7. 종합 사주 풀이 Card -->
+          <div class="bg-white rounded-3xl p-5 border border-neutral-200/80 shadow-[0_2px_10px_rgba(0,0,0,0.03)] space-y-3.5">
+            <div><h3 class="section-underline-title">종합 사주 풀이</h3></div>
+            <div id="reading-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" data-rtab="personality" class="rtab-btn py-2.5 rounded-xl text-[12.5px] font-bold bg-[#2b2b2b] text-white transition cursor-pointer">성격과 강점</button>
+              <button type="button" data-rtab="career" class="rtab-btn py-2.5 rounded-xl text-[12.5px] font-medium bg-neutral-100 text-neutral-600 transition cursor-pointer">직업·재물운</button>
+              <button type="button" data-rtab="love" class="rtab-btn py-2.5 rounded-xl text-[12.5px] font-medium bg-neutral-100 text-neutral-600 transition cursor-pointer">연애·대인관계</button>
+              <button type="button" id="rtab-current-year" data-rtab="yearCurrent" class="rtab-btn py-2.5 rounded-xl text-[12.5px] font-medium bg-neutral-100 text-neutral-600 transition cursor-pointer">올해 운세</button>
+            </div>
+            <div id="reading-content" class="text-[14px] text-neutral-700 bg-[#f8f8f7] p-4 rounded-2xl leading-relaxed space-y-2.5"></div>
+          </div>
+
+          <!-- 8. 대운 흐름 Card -->
+          <div class="bg-white rounded-3xl p-5 border border-neutral-200/80 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+            <div class="flex items-center justify-between mb-3.5">
+              <h3 class="section-underline-title">대운 흐름 (10년 주기)</h3>
+              <span id="daeun-meta" class="text-[12px] text-neutral-500 font-semibold"></span>
+            </div>
+            <div id="daeun-timeline" class="flex gap-2.5 overflow-x-auto pb-1.5 no-scrollbar"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: 저장된 명식 관리 ==================== -->
+    <section id="view-saved" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-[22px] font-extrabold text-neutral-900">저장된 명식</h2>
+          <p class="text-[13px] text-neutral-500 mt-0.5">브라우저에 보관된 가족·지인의 명식을 언제든 다시 열어볼 수 있습니다.</p>
+        </div>
+        <button id="btn-saved-go-new" type="button" class="px-4 py-2 rounded-xl bg-[#f7b727] hover:bg-[#eaa714] text-neutral-900 font-bold text-[13px] transition cursor-pointer">
+          + 새 사주 입력
+        </button>
+      </div>
+      <div id="panel-saved" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: 만세력 계산 기준 가이드 ==================== -->
+    <section id="view-guide" class="hidden space-y-5">
+      <div>
+        <h2 class="text-[22px] font-extrabold text-neutral-900">만세력 계산 기준 안내</h2>
+        <p class="text-[13.5px] text-neutral-500 mt-1">온사주 웹사이트가 사용하는 천문·명리 판별 알고리즘의 핵심 기준입니다.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-3xl p-5 border border-neutral-200/80 space-y-2">
+          <h3 class="text-[15px] font-bold text-neutral-900">1. 절기(24절기)와 년주·월주</h3>
+          <p class="text-[13px] text-neutral-600 leading-relaxed">사주의 해(년주)는 1월 1일이 아니라 <strong>입춘(태양 황경 315°)</strong> 시각을 기준으로 바뀌며, 월주 역시 12절입일(입춘·경칩·청명 등)의 정확한 천문 시각(UTC + ΔT 보정)에 맞춰 변경됩니다.</p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-neutral-200/80 space-y-2">
+          <h3 class="text-[15px] font-bold text-neutral-900">2. 한국 표준시 역사 &amp; 지역시 보정</h3>
+          <p class="text-[13px] text-neutral-600 leading-relaxed">한국 표준시(135°E)와 실제 출생 도시 경도의 차이(서울 -32분, 구미 -26분 등)를 시주·일주 판정에 반영합니다. <strong>1954~1961년(UTC+8:30)</strong>과 <strong>한국 서머타임(1948~1960, 1987~1988)</strong>도 자동 보정합니다.</p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-neutral-200/80 space-y-2">
+          <h3 class="text-[15px] font-bold text-neutral-900">3. 야자시·조자시 vs 정자시</h3>
+          <p class="text-[13px] text-neutral-600 leading-relaxed">지역시 기준 23:00~23:59 출생자의 경우, <strong>야자시(00시 일주 변경)</strong>는 당일 일주를 유지하되 시주 천간만 익일 자시로 적용하며, <strong>정자시(23시 일주 변경)</strong>는 일주와 시주 모두 다음 날로 계산합니다.</p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 border border-neutral-200/80 space-y-2">
+          <h3 class="text-[15px] font-bold text-neutral-900">4. KST 음력·윤달 및 시간 모름 처리</h3>
+          <p class="text-[13px] text-neutral-600 leading-relaxed">한국 표준시(UTC+9) 기준 합삭과 무중기 윤달 판정 엔진을 내장해 정확한 음력·윤달 변환을 지원합니다. <strong>시간 모름</strong>을 선택하면 삼주(6글자) 기준으로 모든 비율과 풀이를 재산출합니다.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== WEBSITE FOOTER ==================== -->
+  <footer class="border-t border-neutral-200/80 bg-[#efeee9] mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-neutral-500">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-neutral-700">온사주</span>
+        <span>·</span>
+        <span>정밀 천문 만세력 &amp; 사주 풀이 웹 서비스</span>
+      </div>
+      <div class="text-center sm:text-right">
+        모든 계산은 사용자의 브라우저에서 안전하게 처리되며, 사주 풀이는 참고용으로 즐겨 주세요.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== DETAIL MODAL (글자 / 신살 / 도움말) ==================== -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex justify-center items-end sm:items-center sm:p-4">
+    <div class="w-full max-w-[460px] bg-white rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-7 shadow-2xl animate-slide-up">
+      <div class="w-10 h-1 bg-neutral-300 rounded-full mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-3.5">
+        <div class="flex items-center gap-3">
+          <div id="modal-badge" class="w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-[18px]"></div>
+          <div>
+            <h3 id="modal-title" class="text-[17px] font-bold text-neutral-900"></h3>
+            <p id="modal-subtitle" class="text-[12.5px] text-neutral-500"></p>
+          </div>
+        </div>
+        <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-600 hover:bg-neutral-200 cursor-pointer">✕</button>
+      </div>
+      <div id="modal-body" class="space-y-2.5 text-[13.5px] text-neutral-700 leading-relaxed bg-[#f8f8f7] p-4 rounded-2xl"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-neutral-900/95 text-white text-[13px] font-medium px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTS & REFERENCE TABLES
+       ========================================================================= */
+    const STEMS = [
+      { kr: '갑', hanja: '甲', el: '목', elIdx: 0, elClass: 'el-wood', polarity: '+', colorName: '푸른', meaning: '하늘을 향해 곧게 뻗는 큰 나무. 리더십, 개척정신, 자존심과 추진력이 강합니다.' },
+      { kr: '을', hanja: '乙', el: '목', elIdx: 0, elClass: 'el-wood', polarity: '-', colorName: '푸른', meaning: '유연하게 뻗어가는 화초와 덩굴. 적응력과 친화력이 뛰어나고 끈기가 있습니다.' },
+      { kr: '병', hanja: '丙', el: '화', elIdx: 1, elClass: 'el-fire', polarity: '+', colorName: '붉은', meaning: '만물을 비추는 태양. 열정적이고 솔직하며 주변을 밝히는 에너지가 풍부합니다.' },
+      { kr: '정', hanja: '丁', el: '화', elIdx: 1, elClass: 'el-fire', polarity: '-', colorName: '붉은', meaning: '어둠을 밝히는 촛불과 등불. 섬세하고 따뜻하며 한 분야에 깊이 몰입하는 힘이 있습니다.' },
+      { kr: '무', hanja: '戊', el: '토', elIdx: 2, elClass: 'el-earth', polarity: '+', colorName: '황금', meaning: '묵직하고 든든한 큰 산. 포용력과 신용이 두텁고 중심을 잘 잡는 기질입니다.' },
+      { kr: '기', hanja: '己', el: '토', elIdx: 2, elClass: 'el-earth', polarity: '-', colorName: '황금', meaning: '생명을 길러내는 비옥한 대지. 실속 있고 꼼꼼하며 주변을 잘 보살핍니다.' },
+      { kr: '경', hanja: '庚', el: '금', elIdx: 3, elClass: 'el-metal', polarity: '+', colorName: '하얀', meaning: '단단한 바위와 원석. 결단력과 의리가 강하며 옳고 그름이 분명합니다.' },
+      { kr: '신', hanja: '辛', el: '금', elIdx: 3, elClass: 'el-metal', polarity: '-', colorName: '하얀', meaning: '정교하게 다듬어진 보석. 예리한 판단력, 미적 감각, 깔끔한 완벽주의 성향이 있습니다.' },
+      { kr: '임', hanja: '壬', el: '수', elIdx: 4, elClass: 'el-water', polarity: '+', colorName: '검은', meaning: '깊고 넓은 바다와 강물. 스케일이 크고 지혜로우며 상황에 따라 유연하게 흐릅니다.' },
+      { kr: '계', hanja: '癸', el: '수', elIdx: 4, elClass: 'el-water', polarity: '-', colorName: '검은', meaning: '만물을 적시는 단비와 샘물. 총명하고 직관력이 뛰어나며 섬세한 감성을 지녔습니다.' }
+    ];
+
+    const BRANCHES = [
+      { kr: '자', hanja: '子', el: '수', elIdx: 4, elClass: 'el-water', polarity: '+', animal: '쥐', mainStem: 9, hidden: '임계', meaning: '한밤중의 깊은 물, 지혜와 새로운 시작의 기운' },
+      { kr: '축', hanja: '丑', el: '토', elIdx: 2, elClass: 'el-earth', polarity: '-', animal: '소', mainStem: 5, hidden: '계신기', meaning: '겨울의 끝자락 대지, 성실한 축적과 인내심' },
+      { kr: '인', hanja: '寅', el: '목', elIdx: 0, elClass: 'el-wood', polarity: '+', animal: '호랑이', mainStem: 0, hidden: '무병갑', meaning: '초봄의 역동적인 기운, 진취적 도전과 추진력' },
+      { kr: '묘', hanja: '卯', el: '목', elIdx: 0, elClass: 'el-wood', polarity: '-', animal: '토끼', mainStem: 1, hidden: '갑을', meaning: '만개한 봄의 생명력, 세련된 감각과 성장' },
+      { kr: '진', hanja: '辰', el: '토', elIdx: 2, elClass: 'el-earth', polarity: '+', animal: '용', mainStem: 4, hidden: '을계무', meaning: '봄의 수분을 머금은 땅, 큰 이상과 변화무쌍함' },
+      { kr: '사', hanja: '巳', el: '화', elIdx: 1, elClass: 'el-fire', polarity: '-', animal: '뱀', mainStem: 2, hidden: '무경병', meaning: '초여름의 밝은 열기, 명석한 두뇌와 표현력' },
+      { kr: '오', hanja: '午', el: '화', elIdx: 1, elClass: 'el-fire', polarity: '+', animal: '말', mainStem: 3, hidden: '병기정', meaning: '한낮의 태양, 화려한 활동력과 뜨거운 열정' },
+      { kr: '미', hanja: '未', el: '토', elIdx: 2, elClass: 'el-earth', polarity: '-', animal: '양', mainStem: 5, hidden: '정을기', meaning: '늦여름의 따뜻한 대지, 온화함과 결실의 준비' },
+      { kr: '신', hanja: '申', el: '금', elIdx: 3, elClass: 'el-metal', polarity: '+', animal: '원숭이', mainStem: 6, hidden: '무임경', meaning: '초가을의 서늘한 기운, 재치와 빠른 결단력' },
+      { kr: '유', hanja: '酉', el: '금', elIdx: 3, elClass: 'el-metal', polarity: '-', animal: '닭', mainStem: 7, hidden: '경신', meaning: '결실의 가을, 정교한 실무 능력과 미적 안목' },
+      { kr: '술', hanja: '戌', el: '토', elIdx: 2, elClass: 'el-earth', polarity: '+', animal: '개', mainStem: 4, hidden: '신정무', meaning: '늦가을의 든든한 산, 충직함과 깊은 내면' },
+      { kr: '해', hanja: '亥', el: '수', elIdx: 4, elClass: 'el-water', polarity: '-', animal: '돼지', mainStem: 8, hidden: '무갑임', meaning: '초겨울의 넉넉한 물, 포용력과 깊은 지혜' }
+    ];
+
+    const ELEMENTS = ['목', '화', '토', '금', '수'];
+    const ELEMENT_INFO = [
+      { name: '목(木)', color: '초록·청록색', dir: '동쪽', habit: '산책, 식물 가꾸기, 아침 독서' },
+      { name: '화(火)', color: '붉은색·코랄·오렌지', dir: '남쪽', habit: '햇볕 쬐기, 유산소 운동, 활발한 소통' },
+      { name: '토(土)', color: '노랑·베이지·브라운', dir: '중앙', habit: '규칙적인 식사, 명상, 등산과 정리정돈' },
+      { name: '금(金)', color: '화이트·실버·그레이', dir: '서쪽', habit: '계획표 작성, 깔끔한 공간 유지, 호흡 운동' },
+      { name: '수(水)', color: '네이비·블랙·블루', dir: '북쪽', habit: '충분한 수분 섭취, 반신욕, 깊은 사색과 휴식' }
+    ];
+
+    const TEN_GOD_DESC = {
+      '비견': '나와 같은 오행·음양. 독립심, 주체성, 동료와의 건강한 경쟁과 협력.',
+      '겁재': '나와 같은 오행·다른 음양. 승부욕, 추진력, 강한 자존심과 사교적 에너지.',
+      '식신': '내가 생하는 오행·같은 음양. 창의력, 표현력, 의식주 복과 여유로운 탐구심.',
+      '상관': '내가 생하는 오행·다른 음양. 뛰어난 언변, 예술성, 틀을 깨는 혁신과 도전.',
+      '편재': '내가 극하는 오행·같은 음양. 넓은 활동 반경, 사업 수완, 유동적인 재물 감각.',
+      '정재': '내가 극하는 오행·다른 음양. 성실함, 계획적인 자산 관리, 안정 추구.',
+      '편관': '나를 극하는 오행·같은 음양. 카리스마, 책임감, 위기 돌파력과 실행력.',
+      '정관': '나를 극하는 오행·다른 음양. 원칙, 명예, 조직 내 신뢰와 안정적 성취.',
+      '편인': '나를 생하는 오행·같은 음양. 독창적 사고, 직관력, 전문 분야에 대한 깊은 탐구.',
+      '정인': '나를 생하는 오행·다른 음양. 학문적 성취, 따뜻한 인덕, 안정적인 수용력.'
+    };
+
+    const TWELVE_STAGES = ['장생', '목욕', '관대', '건록', '제왕', '쇠', '병', '사', '묘', '절', '태', '양'];
+    const STAGE_START = [
+      { start: 11, dir: 1 }, { start: 6, dir: -1 },
+      { start: 2, dir: 1 },  { start: 9, dir: -1 },
+      { start: 2, dir: 1 },  { start: 9, dir: -1 },
+      { start: 5, dir: 1 },  { start: 0, dir: -1 },
+      { start: 8, dir: 1 },  { start: 3, dir: -1 }
+    ];
+
+    const TWELVE_SINSAL = ['지살', '년살', '월살', '망신살', '장성살', '반안살', '역마살', '육해살', '화개살', '겁살', '재살', '천살'];
+
+    const CITIES = [
+      { name: '서울특별시', lon: 126.98 },
+      { name: '대구광역시', lon: 128.60 },
+      { name: '구미시', lon: 128.34 },
+      { name: '부산광역시', lon: 129.07 },
+      { name: '인천광역시', lon: 126.71 },
+      { name: '광주광역시', lon: 126.85 },
+      { name: '대전광역시', lon: 127.38 },
+      { name: '울산광역시', lon: 129.31 },
+      { name: '세종특별자치시', lon: 127.29 },
+      { name: '수원시', lon: 127.03 },
+      { name: '창원시', lon: 128.68 },
+      { name: '청주시', lon: 127.49 },
+      { name: '전주시', lon: 127.15 },
+      { name: '포항시', lon: 129.36 },
+      { name: '춘천시', lon: 127.73 },
+      { name: '강릉시', lon: 128.88 },
+      { name: '제주시', lon: 126.53 },
+      { name: '해외 / 보정 안함', lon: null }
+    ];
+
+    const JEOLGI_NAMES = [
+      '입춘', '경칩', '청명', '입하', '망종', '소서',
+      '입추', '백로', '한로', '입동', '대설', '소한'
+    ];
+
+    // 한국 역사적 서머타임(일광절약시간제) 실시 구간 [시작, 종료)
+    const KOREA_DST_RANGES = [
+      [[1948, 6, 1, 0], [1948, 9, 13, 0]],
+      [[1949, 4, 3, 0], [1949, 9, 11, 0]],
+      [[1950, 4, 1, 0], [1950, 9, 10, 0]],
+      [[1951, 5, 6, 0], [1951, 9, 9, 0]],
+      [[1955, 5, 5, 0], [1955, 9, 9, 0]],
+      [[1956, 5, 20, 0], [1956, 9, 30, 0]],
+      [[1957, 5, 5, 0], [1957, 9, 22, 0]],
+      [[1958, 5, 4, 0], [1958, 9, 21, 0]],
+      [[1959, 5, 3, 0], [1959, 9, 20, 0]],
+      [[1960, 5, 1, 0], [1960, 9, 18, 0]],
+      [[1987, 5, 10, 2], [1987, 10, 11, 3]],
+      [[1988, 5, 8, 2], [1988, 10, 9, 3]]
+    ];
+
+    const INTERACTION_TABS = [
+      '천간합', '지지육합', '지지삼합', '지지방합',
+      '천간충·극', '지지충', '공망', '형', '파', '해', '원진'
+    ];
+
+    const OHENG_HEX = ['#73ABC0', '#E68383', '#F9CC93', '#D8D3CD', '#A4A8B2'];
+    const SIPSUNG_GRAYSCALE = ['#111111', '#312D2A', '#59544F', '#78726C', '#A6A099', '#CBC5BE', '#DFDAD3'];
+
+    const SINSAL_INFO = {
+      '정록': { tag: '길신 · 안정된 복록·자립심', desc: '일간이 가장 건강하게 뿌리를 내린 건록(建祿)의 기운으로, 스스로의 실력과 성실함으로 의식주와 사회적 지위를 탄탄하게 일구는 복록입니다.', tip: '요행보다는 꾸준한 전문성과 신뢰를 쌓을수록 중장년 이후 더욱 단단한 성취를 누립니다.' },
+      '문곡귀인': { tag: '길신 · 학문·예술·문서운', desc: '타고난 총명함과 세련된 표현력을 상징하는 길신으로, 글쓰기·기획·학문·예술·시험 및 자격 취득 분야에서 두각을 나타냅니다.', tip: '생각을 말과 글, 콘텐츠로 꾸준히 정리하고 표현할수록 명예와 기회가 따라옵니다.' },
+      '천을귀인': { tag: '대표 길신 · 귀인의 도움', desc: '사주에서 가장 귀하게 여기는 길신 중 하나로, 위기 순간마다 귀인의 도움과 해결의 실마리가 따릅니다.', tip: '겸손한 태도와 신뢰를 쌓을수록 인덕이 배가되어 결정적인 기회를 잡게 됩니다.' },
+      '태극귀인': { tag: '길신 · 시작과 끝의 복', desc: '만물의 시작과 끝을 관장하는 기운으로, 큰 난관을 만나도 결국 원만하게 마무리하는 저력과 복록이 있습니다.', tip: '장기적인 목표를 세우고 꾸준히 밀고 나갈 때 가장 큰 성취를 얻습니다.' },
+      '괴강살': { tag: '강한 카리스마 · 리더십', desc: '총명하고 결단력이 매우 뛰어나며, 한 분야의 정상에 오를 수 있는 강한 추진력과 승부욕을 지닙니다.', tip: '강한 에너지를 부드러운 소통과 배려로 조율하면 훌륭한 리더로 존경받습니다.' },
+      '백호대살': { tag: '폭발적 에너지 · 전문성', desc: '강렬한 집중력과 돌파력을 지닌 기운으로, 의료·법조·스포츠·전문 기술 분야에서 두각을 나타냅니다.', tip: '과도한 긴장이나 급한 결정을 피하고 규칙적인 운동으로 에너지를 발산하세요.' },
+      '현침살': { tag: '예리한 감각 · 정밀함', desc: '바늘처럼 섬세하고 날카로운 안목을 지녀 디자인·의료·IT·분석·미용 등 정교한 작업에 탁월합니다.', tip: '말이 지나치게 직설적으로 흐르지 않도록 따뜻한 표현을 더하면 인복이 커집니다.' },
+      '화개살': { tag: '예술성 · 깊은 사색', desc: '화려함을 덮고 내면을 깊게 파고드는 기운으로, 예술·철학·학문·창작 분야에서 독보적인 감각을 발휘합니다.', tip: '혼자만의 사색 시간을 즐기되, 결과물을 세상과 적극적으로 나누면 명예가 따릅니다.' },
+      '도화살': { tag: '매력 · 대중적 인기', desc: '사람들의 시선을 자연스럽게 끌어당기는 매력과 센스가 풍부해 방송·마케팅·영업·예술 분야에서 유리합니다.', tip: '자신만의 브랜드와 매력 포인트를 긍정적인 대인관계와 커리어에 활용해 보세요.' },
+      '역마살': { tag: '이동수 · 글로벌 활동력', desc: '한곳에 머무르기보다 넓게 움직일수록 운이 트이는 기운으로, 무역·여행·출장·해외·유통 분야와 잘 맞습니다.', tip: '변화를 두려워하지 말고 새로운 환경과 네트워크에 도전할수록 기회가 열립니다.' },
+      '천의성': { tag: '치유 · 건강·활인업', desc: '몸과 마음을 살피고 치유하는 기운으로, 의학·심리상담·복지·웰니스·교육 분야에서 빛을 발합니다.', tip: '타인을 돕는 일과 함께 본인의 건강 루틴을 챙길 때 운의 흐름이 더욱 좋아집니다.' },
+      '관귀학관': { tag: '학업·승진 · 명예운', desc: '배움의 깊이와 조직 내 승진·합격운을 돕는 길신으로, 시험·자격증·공직·전문직 성장에 유리합니다.', tip: '꾸준한 자기계발과 자격 취득이 커리어 도약의 든든한 발판이 됩니다.' },
+      '문창귀인': { tag: '문서·글재주 · 총명함', desc: '두뇌 회전이 빠르고 글쓰기·기획·발표 등 지적 표현 능력이 뛰어나 학업과 시험운이 좋습니다.', tip: '아이디어를 글이나 콘텐츠로 기록하고 정리하는 습관이 큰 자산이 됩니다.' },
+      '양인살': { tag: '강인한 추진력 · 승부사', desc: '어려운 상황에서도 물러서지 않는 강한 배짱과 실행력을 지녀 위기 돌파와 개척에 강합니다.', tip: '경쟁심을 자기 성장의 동력으로 삼고, 주변과 협력할 때 더 큰 성과를 냅니다.' },
+      '홍염살': { tag: '다정함 · 로맨틱 매력', desc: '특유의 부드럽고 매력적인 분위기로 호감을 얻기 쉬우며, 감성적인 표현력과 예술적 센스가 좋습니다.', tip: '감정의 균형을 잘 유지하면서 진정성 있는 관계를 이어가면 큰 복이 됩니다.' },
+      '금여록': { tag: '배우자복 · 안정된 복록', desc: '황금 수레를 탄다는 뜻의 길신으로, 온화한 성품과 함께 좋은 배우자 인연 및 안정적인 생활 복이 따릅니다.', tip: '주변 사람에게 베푸는 따뜻한 마음이 결국 더 큰 풍요로 돌아옵니다.' },
+      '귀문관살': { tag: '직관력 · 천재적 영감', desc: '남다른 직관과 예민한 감수성을 지녀 예술·기획·심리·연구 분야에서 번뜩이는 영감을 발휘합니다.', tip: '지나친 고민이나 예민함은 규칙적인 수면과 가벼운 산책으로 환기해 주세요.' }
+    };
+
+    /* =========================================================================
+       2. ASTRONOMICAL SOLAR TERMS (MEEUS) & KST LUNAR/SOLAR CONVERSION ENGINE
+       ========================================================================= */
+    const D2R = Math.PI / 180;
+    const sind = deg => Math.sin(deg * D2R);
+    const pad2 = n => String(n).padStart(2, '0');
+
+    // NASA Espenak & Meeus Delta T (TT - UT, seconds)
+    function deltaTSeconds(year) {
+      if (year < 1920) {
+        const t = year - 1900;
+        return -2.79 + 1.494119 * t - 0.0598939 * t * t + 0.0061966 * t * t * t - 0.000197 * Math.pow(t, 4);
+      }
+      if (year < 1941) {
+        const t = year - 1920;
+        return 21.20 + 0.84493 * t - 0.076100 * t * t + 0.0020936 * t * t * t;
+      }
+      if (year < 1961) {
+        const t = year - 1950;
+        return 29.07 + 0.407 * t - (t * t) / 233 + (t * t * t) / 2547;
+      }
+      if (year < 1986) {
+        const t = year - 1975;
+        return 45.45 + 1.067 * t - (t * t) / 260 - (t * t * t) / 718;
+      }
+      if (year < 2005) {
+        const t = year - 2000;
+        return 63.86 + 0.3345 * t - 0.060374 * t * t + 0.0017275 * t * t * t
+          + 0.000651814 * Math.pow(t, 4) + 0.00002373599 * Math.pow(t, 5);
+      }
+      const t = year - 2000;
+      return 62.92 + 0.32217 * t + 0.005589 * t * t;
+    }
+
+    function isValidSolarDate(y, m, d) {
+      if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return false;
+      if (y < 1920 || y > 2035 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === m && dt.getUTCDate() === d;
+    }
+
+    function dateToJD(date) {
+      return date.getTime() / 86400000 + 2440587.5;
+    }
+
+    function solarLongitude(jde) {
+      const T = (jde - 2451545.0) / 36525.0;
+      const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+      const M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+      const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sind(M)
+              + (0.019993 - 0.000101 * T) * sind(2 * M)
+              + 0.000289 * sind(3 * M);
+      const sunLong = L0 + C;
+      const omega = 125.04 - 1934.136 * T;
+      const lambda = sunLong - 0.00569 - 0.00478 * sind(omega);
+      return ((lambda % 360) + 360) % 360;
+    }
+
+    function findSolarTermUTC(approxUTCDate, targetDeg) {
+      let jde = dateToJD(approxUTCDate);
+      for (let i = 0; i < 12; i++) {
+        const cur = solarLongitude(jde);
+        let diff = targetDeg - cur;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        if (Math.abs(diff) < 1e-5) break;
+        jde += diff * (365.2422 / 360);
+      }
+      const yr = approxUTCDate.getUTCFullYear();
+      const jdUT = jde - deltaTSeconds(yr) / 86400;
+      return new Date((jdUT - 2440587.5) * 86400000);
+    }
+
+    function newMoonJD_UT(k) {
+      const T = k / 1236.85;
+      const T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+      let jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T2 - 0.000000150 * T3 + 0.00000000073 * T4;
+      const M = 2.5534 + 29.10535670 * k - 0.0000014 * T2 - 0.00000011 * T3;
+      const Mp = 201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4;
+      const F = 160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4;
+      const Om = 124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3;
+      const E = 1 - 0.002516 * T - 0.0000074 * T2;
+      const E2 = E * E;
+
+      jde += -0.40720 * sind(Mp)
+           + 0.17241 * E * sind(M)
+           + 0.01608 * sind(2 * Mp)
+           + 0.01039 * sind(2 * F)
+           + 0.00739 * E * sind(Mp - M)
+           - 0.00514 * E * sind(Mp + M)
+           + 0.00208 * E2 * sind(2 * M)
+           - 0.00111 * sind(Mp - 2 * F)
+           - 0.00057 * sind(Mp + 2 * F)
+           + 0.00056 * E * sind(2 * Mp + M)
+           - 0.00042 * sind(3 * Mp)
+           + 0.00042 * E * sind(M + 2 * F)
+           + 0.00038 * E * sind(M - 2 * F)
+           - 0.00024 * E * sind(2 * Mp - M)
+           - 0.00017 * sind(Om)
+           - 0.00007 * sind(Mp + 2 * M)
+           + 0.00004 * sind(2 * Mp - 2 * F)
+           + 0.00004 * sind(3 * M)
+           + 0.00003 * sind(Mp + M - 2 * F)
+           + 0.00003 * sind(2 * Mp + 2 * F)
+           - 0.00003 * sind(Mp + M + 2 * F)
+           + 0.00003 * sind(Mp - M + 2 * F)
+           - 0.00002 * sind(Mp - M - 2 * F)
+           - 0.00002 * sind(3 * Mp + M)
+           + 0.00002 * sind(4 * Mp);
+
+      jde += 0.000325 * sind(299.77 + 0.107408 * k - 0.009173 * T2)
+           + 0.000165 * sind(251.88 + 0.016321 * k)
+           + 0.000164 * sind(251.83 + 26.651886 * k)
+           + 0.000126 * sind(349.42 + 36.412478 * k)
+           + 0.000110 * sind(84.66 + 18.206239 * k)
+           + 0.000062 * sind(141.74 + 53.303771 * k)
+           + 0.000060 * sind(207.14 + 2.453732 * k)
+           + 0.000056 * sind(154.84 + 7.306860 * k)
+           + 0.000047 * sind(34.52 + 27.261239 * k)
+           + 0.000042 * sind(207.19 + 0.121824 * k)
+           + 0.000040 * sind(291.34 + 1.844379 * k);
+
+      const approxYear = 2000 + k / 12.3685;
+      return jde - deltaTSeconds(approxYear) / 86400;
+    }
+
+    function solarToKstDayNum(y, m, d) {
+      return Math.floor(Date.UTC(y, m - 1, d) / 86400000) + 2440588;
+    }
+    function kstDayNumToSolar(dayNum) {
+      const dt = new Date((dayNum - 2440588) * 86400000);
+      return { year: dt.getUTCFullYear(), month: dt.getUTCMonth() + 1, day: dt.getUTCDate() };
+    }
+    function utcDateToKstDayNum(utcDate) {
+      return Math.floor(dateToJD(utcDate) + 0.5 + 9 / 24);
+    }
+
+    const lunarSuiCache = new Map();
+    function getLunarSui(suiYear) {
+      if (lunarSuiCache.has(suiYear)) return lunarSuiCache.get(suiYear);
+
+      const ws0 = utcDateToKstDayNum(findSolarTermUTC(new Date(Date.UTC(suiYear, 11, 21)), 270));
+      const ws1 = utcDateToKstDayNum(findSolarTermUTC(new Date(Date.UTC(suiYear + 1, 11, 21)), 270));
+
+      const kBase = Math.floor((suiYear - 2000 + 0.85) * 12.3685);
+      const nmDays = [];
+      for (let i = -2; i <= 16; i++) {
+        nmDays.push(Math.floor(newMoonJD_UT(kBase + i) + 0.5 + 9 / 24));
+      }
+
+      let i0 = 0, i1 = 0;
+      for (let i = 0; i < nmDays.length; i++) {
+        if (nmDays[i] <= ws0) i0 = i;
+        if (nmDays[i] <= ws1) i1 = i;
+      }
+
+      const count = i1 - i0;
+      let leapIdx = -1;
+
+      if (count === 13) {
+        const zqDays = [];
+        for (let m = 1; m <= 11; m++) {
+          const deg = (270 + m * 30) % 360;
+          const approx = new Date(Date.UTC(suiYear + 1, m - 1, 20));
+          zqDays.push(utcDateToKstDayNum(findSolarTermUTC(approx, deg)));
+        }
+        for (let m = 1; m < count; m++) {
+          const s = nmDays[i0 + m];
+          const e = nmDays[i0 + m + 1];
+          const hasZhongqi = zqDays.some(d => d >= s && d < e);
+          if (!hasZhongqi) {
+            leapIdx = m;
+            break;
+          }
+        }
+      }
+
+      const months = [];
+      let curYear = suiYear;
+      let curMonth = 11;
+      for (let m = 0; m < count; m++) {
+        const startDay = nmDays[i0 + m];
+        const endDay = nmDays[i0 + m + 1];
+        if (m === 0) {
+          months.push({ startDay, endDay, lunarYear: curYear, lunarMonth: 11, isLeap: false });
+        } else if (m === leapIdx) {
+          months.push({ startDay, endDay, lunarYear: curYear, lunarMonth: curMonth, isLeap: true });
+        } else {
+          curMonth++;
+          if (curMonth > 12) { curMonth = 1; curYear++; }
+          months.push({ startDay, endDay, lunarYear: curYear, lunarMonth: curMonth, isLeap: false });
+        }
+      }
+
+      const sui = { startDay: months[0].startDay, endDay: months[months.length - 1].endDay, months };
+      lunarSuiCache.set(suiYear, sui);
+      return sui;
+    }
+
+    function solarToLunar(year, month, day) {
+      const dayNum = solarToKstDayNum(year, month, day);
+      let sui = getLunarSui(year);
+      if (dayNum < sui.startDay) sui = getLunarSui(year - 1);
+      else if (dayNum >= sui.endDay) sui = getLunarSui(year + 1);
+
+      const hit = sui.months.find(m => dayNum >= m.startDay && dayNum < m.endDay);
+      if (!hit) return { year, month, day, isLeap: false };
+      return { year: hit.lunarYear, month: hit.lunarMonth, day: dayNum - hit.startDay + 1, isLeap: hit.isLeap };
+    }
+
+    function lunarToSolar(lYear, lMonth, lDay, isLeap) {
+      const candidates = [...getLunarSui(lYear - 1).months, ...getLunarSui(lYear).months];
+      const hit = candidates.find(m => m.lunarYear === lYear && m.lunarMonth === lMonth && m.isLeap === isLeap);
+      if (!hit) return null;
+      const maxDays = hit.endDay - hit.startDay;
+      if (lDay < 1 || lDay > maxDays) return null;
+      return kstDayNumToSolar(hit.startDay + lDay - 1);
+    }
+
+    /* =========================================================================
+       3. CORE SAJU CALCULATION ENGINE (HISTORICAL TIME + EXACT SOLAR TERMS)
+       ========================================================================= */
+    function getCityLongitude(cityName) {
+      const c = CITIES.find(x => x.name === cityName);
+      return c ? c.lon : 126.98;
+    }
+
+    function getKoreaHistoryInfo(y, m, d, h, min) {
+      const stamp = Date.UTC(y, m - 1, d, h, min);
+      const isHalfHourEra = stamp >= Date.UTC(1954, 2, 21, 0, 0) && stamp < Date.UTC(1961, 7, 10, 0, 0);
+      const baseStdOffsetMin = isHalfHourEra ? 510 : 540;
+      const stdMeridian = isHalfHourEra ? 127.5 : 135.0;
+
+      const isDST = KOREA_DST_RANGES.some(([s, e]) => {
+        const sMs = Date.UTC(s[0], s[1] - 1, s[2], s[3], 0);
+        const eMs = Date.UTC(e[0], e[1] - 1, e[2], e[3], 0);
+        return stamp >= sMs && stamp < eMs;
+      });
+
+      return { isHalfHourEra, isDST, stdMeridian, totalUtcOffsetMin: baseStdOffsetMin + (isDST ? 60 : 0) };
+    }
+
+    function shiftCalendarSeconds(y, m, d, h, min, deltaSec) {
+      const dt = new Date(Date.UTC(y, m - 1, d, h, min, 0) + deltaSec * 1000);
+      return {
+        year: dt.getUTCFullYear(),
+        month: dt.getUTCMonth() + 1,
+        day: dt.getUTCDate(),
+        hour: dt.getUTCHours(),
+        minute: dt.getUTCMinutes()
+      };
+    }
+
+    function computeBirthTimings(profile) {
+      const h = profile.unknownTime ? 12 : profile.hour;
+      const min = profile.unknownTime ? 0 : profile.minute;
+      const lon = getCityLongitude(profile.city);
+      const isKoreaCity = lon !== null;
+      const hist = isKoreaCity
+        ? getKoreaHistoryInfo(profile.year, profile.month, profile.day, h, min)
+        : { isHalfHourEra: false, isDST: false, stdMeridian: 135.0, totalUtcOffsetMin: 540 };
+
+      const realUtcDate = new Date(Date.UTC(profile.year, profile.month - 1, profile.day, h, min) - hist.totalUtcOffsetMin * 60000);
+      const dstSec = hist.isDST ? -3600 : 0;
+      const lonSec = (isKoreaCity && profile.useSolarTime) ? Math.round((lon - hist.stdMeridian) * 240) : 0;
+      const totalLocalShiftSec = profile.unknownTime ? 0 : (dstSec + lonSec);
+
+      const solarLocal = profile.unknownTime
+        ? { year: profile.year, month: profile.month, day: profile.day, hour: 12, minute: 0 }
+        : shiftCalendarSeconds(profile.year, profile.month, profile.day, h, min, totalLocalShiftSec);
+
+      return {
+        realUtcDate,
+        solarLocal,
+        hist,
+        lon,
+        lonOffsetMin: Math.trunc(lonSec / 60),
+        dstApplied: !profile.unknownTime && hist.isDST
+      };
+    }
+
+    function getJeolipInfoOnDate(y, m, d) {
+      const targetDay = solarToKstDayNum(y, m, d);
+      const monthApproxDeg = [285, 315, 345, 15, 45, 75, 105, 135, 165, 195, 225, 255];
+      const deg = monthApproxDeg[m - 1];
+      const jeolUTC = findSolarTermUTC(new Date(Date.UTC(y, m - 1, 6)), deg);
+      if (utcDateToKstDayNum(jeolUTC) !== targetDay) return null;
+
+      const kst = new Date(jeolUTC.getTime() + 9 * 3600000);
+      const idx = ((deg - 315) / 30 + 12) % 12;
+      return { name: JEOLGI_NAMES[idx], timeStr: `${pad2(kst.getUTCHours())}:${pad2(kst.getUTCMinutes())}` };
+    }
+
+    function getYearAndMonthPillars(realUtcDate, refYear) {
+      const lichunUTC = findSolarTermUTC(new Date(Date.UTC(refYear, 1, 4)), 315);
+      const sajuYear = realUtcDate < lichunUTC ? refYear - 1 : refYear;
+      const yearStem = ((sajuYear - 4) % 10 + 10) % 10;
+      const yearBranch = ((sajuYear - 4) % 12 + 12) % 12;
+
+      const jde = dateToJD(realUtcDate) + deltaTSeconds(refYear) / 86400;
+      const lon = solarLongitude(jde);
+      const shifted = ((lon - 315) % 360 + 360) % 360;
+      const monthIdxFromIn = Math.floor(shifted / 30);
+      const monthBranch = (2 + monthIdxFromIn) % 12;
+      const inMonthStem = ((yearStem % 5) * 2 + 2) % 10;
+      const monthStem = (inMonthStem + monthIdxFromIn) % 10;
+
+      return {
+        yearPillar: { stem: yearStem, branch: yearBranch },
+        monthPillar: { stem: monthStem, branch: monthBranch }
+      };
+    }
+
+    function getDayPillar(year, month, day) {
+      const anchorUTC = Date.UTC(2010, 2, 1);
+      const targetUTC = Date.UTC(year, month - 1, day);
+      const diffDays = Math.round((targetUTC - anchorUTC) / 86400000);
+      const idx60 = ((46 + diffDays) % 60 + 60) % 60;
+      return { stem: idx60 % 10, branch: idx60 % 12, idx60 };
+    }
+
+    function getHourPillar(dayStem, hour) {
+      const branch = Math.floor(((hour + 1) % 24) / 2);
+      const jaStem = ((dayStem % 5) * 2) % 10;
+      const stem = (jaStem + branch) % 10;
+      return { stem, branch };
+    }
+
+    function getDayAndHourPillars(solarLocal, unknownTime, jasiMode) {
+      if (unknownTime) {
+        return { dayPillar: getDayPillar(solarLocal.year, solarLocal.month, solarLocal.day), hourPillar: null, jasiNote: '' };
+      }
+
+      const isLateJa = solarLocal.hour === 23;
+      const nextDay = shiftCalendarSeconds(solarLocal.year, solarLocal.month, solarLocal.day, 12, 0, 86400);
+      const todayDayPillar = getDayPillar(solarLocal.year, solarLocal.month, solarLocal.day);
+      const nextDayPillar = getDayPillar(nextDay.year, nextDay.month, nextDay.day);
+
+      if (isLateJa && jasiMode === 'jeong') {
+        return {
+          dayPillar: nextDayPillar,
+          hourPillar: getHourPillar(nextDayPillar.stem, 0),
+          jasiNote: '정자시 적용 (지역시 23시 이후 익일 일주)'
+        };
+      }
+      if (isLateJa) {
+        return {
+          dayPillar: todayDayPillar,
+          hourPillar: getHourPillar(nextDayPillar.stem, 0),
+          jasiNote: '야자시 적용 (당일 일주 · 익일 자시 천간)'
+        };
+      }
+      return {
+        dayPillar: todayDayPillar,
+        hourPillar: getHourPillar(todayDayPillar.stem, solarLocal.hour),
+        jasiNote: ''
+      };
+    }
+
+    function getTenGod(dayStemIdx, targetStemIdx) {
+      const dEl = Math.floor(dayStemIdx / 2);
+      const tEl = Math.floor(targetStemIdx / 2);
+      const samePol = (dayStemIdx % 2) === (targetStemIdx % 2);
+      const rel = (tEl - dEl + 5) % 5;
+      const map = [
+        ['겁재', '비견'],
+        ['상관', '식신'],
+        ['정재', '편재'],
+        ['정관', '편관'],
+        ['정인', '편인']
+      ];
+      return map[rel][samePol ? 1 : 0];
+    }
+
+    function getTwelveStage(dayStemIdx, branchIdx) {
+      const { start, dir } = STAGE_START[dayStemIdx];
+      const idx = (((branchIdx - start) * dir) % 12 + 12) % 12;
+      return TWELVE_STAGES[idx];
+    }
+
+    function getTwelveSinsal(yearBranchIdx, targetBranchIdx) {
+      let base = 2;
+      if ([2, 6, 10].includes(yearBranchIdx)) base = 2;
+      else if ([5, 9, 1].includes(yearBranchIdx)) base = 5;
+      else if ([8, 0, 4].includes(yearBranchIdx)) base = 8;
+      else base = 11;
+      const idx = ((targetBranchIdx - base) % 12 + 12) % 12;
+      return TWELVE_SINSAL[idx];
+    }
+
+    // 대운 계산 (순행: 양남·음녀, 역행: 음남·양녀, 실제 UTC 절입 시각 기준)
+    function computeDaeun(realUtcDate, yearStem, monthPillar, gender, dayStem, birthYear) {
+      const isYangYear = (yearStem % 2) === 0;
+      const forward = (isYangYear && gender === '남자') || (!isYangYear && gender === '여자');
+      const monthApproxDeg = [285, 315, 345, 15, 45, 75, 105, 135, 165, 195, 225, 255];
+
+      // birthYear - 1 ~ birthYear + 1의 모든 12절입일 수집
+      const jeolDates = [];
+      for (let y = birthYear - 1; y <= birthYear + 1; y++) {
+        for (let m = 0; m < 12; m++) {
+          jeolDates.push(findSolarTermUTC(new Date(Date.UTC(y, m, 6)), monthApproxDeg[m]));
+        }
+      }
+      jeolDates.sort((a, b) => a - b);
+
+      let targetJeol = null;
+      if (forward) {
+        targetJeol = jeolDates.find(d => d > realUtcDate) || jeolDates[jeolDates.length - 1];
+      } else {
+        for (let i = jeolDates.length - 1; i >= 0; i--) {
+          if (jeolDates[i] <= realUtcDate) { targetJeol = jeolDates[i]; break; }
+        }
+        if (!targetJeol) targetJeol = jeolDates[0];
+      }
+
+      const diffDays = Math.abs(targetJeol.getTime() - realUtcDate.getTime()) / 86400000;
+      const daeunNum = Math.max(1, Math.min(10, Math.round(diffDays / 3)));
+
+      const list = [];
+      for (let i = 1; i <= 9; i++) {
+        const step = forward ? i : -i;
+        const st = ((monthPillar.stem + step) % 10 + 10) % 10;
+        const br = ((monthPillar.branch + step) % 12 + 12) % 12;
+        const age = daeunNum + (i - 1) * 10;
+        list.push({
+          age,
+          startYear: birthYear + age - 1,
+          stem: st,
+          branch: br,
+          stemTg: getTenGod(dayStem, st),
+          branchTg: getTenGod(dayStem, BRANCHES[br].mainStem)
+        });
+      }
+      return { forward, daeunNum, list };
+    }
+
+    /* =========================================================================
+       4. INTERACTIONS, 17 SINSAL, OHENG/SIPSUNG DONUT ANALYSIS
+       ========================================================================= */
+    function analyzeInteractions(pillars) {
+      const posNames = ['시', '일', '월', '년'];
+      const active = [];
+      pillars.forEach((p, idx) => {
+        if (p) active.push({ idx, pos: posNames[idx], stem: p.stem, branch: p.branch });
+      });
+
+      const res = {};
+      INTERACTION_TABS.forEach(t => { res[t] = []; });
+
+      const stemHabRules = [
+        [0, 5, '갑기합토(甲己合土)'], [1, 6, '을경합금(乙庚合金)'],
+        [2, 7, '병신합수(丙辛合水)'], [3, 8, '정임합목(丁壬合木)'],
+        [4, 9, '무계합화(戊癸合火)']
+      ];
+      const stemChungRules = [
+        [0, 6, '갑경충(甲庚沖)'], [1, 7, '을신충(乙辛沖)'],
+        [2, 8, '병임충(丙壬沖)'], [3, 9, '정계충(丁癸沖)']
+      ];
+      const yukHabRules = [
+        [0, 1, '자축합토(子丑合土)'], [2, 11, '인해합목(寅亥合木)'],
+        [3, 10, '묘술합화(卯戌合火)'], [4, 9, '진유합금(辰酉合金)'],
+        [5, 8, '사신합수(巳申合水)'], [6, 7, '오미합(午未合)']
+      ];
+      const branchChungRules = [
+        [0, 6, '자오충(子午沖)'], [1, 7, '축미충(丑未沖)'],
+        [2, 8, '인신충(寅申沖)'], [3, 9, '묘유충(卯酉沖)'],
+        [4, 10, '진술충(辰戌沖)'], [5, 11, '사해충(巳亥沖)']
+      ];
+      const paRules = [
+        [0, 9, '자유파(子酉破)'], [1, 4, '축진파(丑辰破)'],
+        [2, 11, '인해파(寅亥破)'], [3, 6, '묘오파(卯午破)'],
+        [5, 8, '사신파(巳申破)'], [7, 10, '미술파(未戌破)']
+      ];
+      const haeRules = [
+        [0, 7, '자미해(子未害)'], [1, 6, '축오해(丑午害)'],
+        [2, 5, '인사해(寅巳害)'], [3, 4, '묘진해(卯辰害)'],
+        [8, 11, '신해해(申亥害)'], [9, 10, '유술해(酉戌害)']
+      ];
+      const wonjinRules = [
+        [0, 7, '자미원진(子未怨嗔)'], [1, 6, '축오원진(丑午怨嗔)'],
+        [2, 9, '인유원진(寅酉怨嗔)'], [3, 8, '묘신원진(卯申怨嗔)'],
+        [4, 11, '진해원진(辰亥怨嗔)'], [5, 10, '사술원진(巳戌怨嗔)']
+      ];
+
+      const matchPair = (a, b, r) => (a === r[0] && b === r[1]) || (a === r[1] && b === r[0]);
+
+      for (let i = 0; i < active.length; i++) {
+        for (let j = i + 1; j < active.length; j++) {
+          const A = active[i], B = active[j];
+          const pairLabel = `${A.pos}·${B.pos}`;
+
+          stemHabRules.forEach(r => { if (matchPair(A.stem, B.stem, r)) res['천간합'].push(`${pairLabel} ${r[2]}`); });
+          stemChungRules.forEach(r => { if (matchPair(A.stem, B.stem, r)) res['천간충·극'].push(`${pairLabel} ${r[2]}`); });
+          yukHabRules.forEach(r => { if (matchPair(A.branch, B.branch, r)) res['지지육합'].push(`${pairLabel} ${r[2]}`); });
+          branchChungRules.forEach(r => { if (matchPair(A.branch, B.branch, r)) res['지지충'].push(`${pairLabel} ${r[2]}`); });
+          paRules.forEach(r => { if (matchPair(A.branch, B.branch, r)) res['파'].push(`${pairLabel} ${r[2]}`); });
+          haeRules.forEach(r => { if (matchPair(A.branch, B.branch, r)) res['해'].push(`${pairLabel} ${r[2]}`); });
+          wonjinRules.forEach(r => { if (matchPair(A.branch, B.branch, r)) res['원진'].push(`${pairLabel} ${r[2]}`); });
+
+          // 형(刑): 자묘 상형, 진진/오오/유유/해해 자형
+          if (matchPair(A.branch, B.branch, [0, 3])) res['형'].push(`${pairLabel} 자묘형(子卯刑 · 무례지형)`);
+          if (A.branch === B.branch && [4, 6, 9, 11].includes(A.branch)) {
+            const br = BRANCHES[A.branch];
+            res['형'].push(`${pairLabel} ${br.kr}${br.kr} 자형(${br.hanja}${br.hanja} 自刑)`);
+          }
+        }
+      }
+
+      // 삼합 & 반합
+      const branchesSet = new Set(active.map(x => x.branch));
+      const samhabDefs = [
+        { arr: [2, 6, 10], king: 6, full: '인오술 삼합 화국(寅午戌 火局)', half: [[2, 6, '인오 반합 화국'], [6, 10, '오술 반합 화국']] },
+        { arr: [5, 9, 1], king: 9, full: '사유축 삼합 금국(巳酉丑 金局)', half: [[5, 9, '사유 반합 금국'], [9, 1, '유축 반합 금국']] },
+        { arr: [8, 0, 4], king: 0, full: '신자진 삼합 수국(申子辰 水局)', half: [[8, 0, '신자 반합 수국'], [0, 4, '자진 반합 수국']] },
+        { arr: [11, 3, 7], king: 3, full: '해묘미 삼합 목국(亥卯未 木局)', half: [[11, 3, '해묘 반합 목국'], [3, 7, '묘미 반합 목국']] }
+      ];
+      samhabDefs.forEach(s => {
+        if (s.arr.every(b => branchesSet.has(b))) {
+          res['지지삼합'].push(s.full);
+        } else {
+          s.half.forEach(([b1, b2, label]) => {
+            if (branchesSet.has(b1) && branchesSet.has(b2)) res['지지삼합'].push(label);
+          });
+        }
+      });
+
+      // 방합
+      const banghabDefs = [
+        { arr: [2, 3, 4], label: '인묘진 방합 목국(寅卯辰 木局)' },
+        { arr: [5, 6, 7], label: '사오미 방합 화국(巳午未 火局)' },
+        { arr: [8, 9, 10], label: '신유술 방합 금국(申酉戌 金局)' },
+        { arr: [11, 0, 1], label: '해자축 방합 수국(亥子丑 水局)' }
+      ];
+      banghabDefs.forEach(bg => {
+        if (bg.arr.every(b => branchesSet.has(b))) res['지지방합'].push(bg.label);
+      });
+
+      // 삼형(인사신, 축술미) — 인-신, 축-미 단독은 충이므로 제외
+      if ([2, 5, 8].every(b => branchesSet.has(b))) {
+        res['형'].push('인사신 삼형(寅巳申 · 무은지형)');
+      } else {
+        if (branchesSet.has(2) && branchesSet.has(5)) res['형'].push('인사형(寅巳刑)');
+        if (branchesSet.has(5) && branchesSet.has(8)) res['형'].push('사신형(巳申刑)');
+      }
+      if ([1, 10, 7].every(b => branchesSet.has(b))) {
+        res['형'].push('축술미 삼형(丑戌未 · 지세지형)');
+      } else {
+        if (branchesSet.has(1) && branchesSet.has(10)) res['형'].push('축술형(丑戌刑)');
+        if (branchesSet.has(10) && branchesSet.has(7)) res['형'].push('술미형(戌未刑)');
+      }
+
+      // 공망 (일주 기준)
+      const dayP = pillars[1];
+      const xunStart = Math.floor(dayP.idx60 / 10) * 10;
+      const gm1 = (xunStart + 10) % 12;
+      const gm2 = (xunStart + 11) % 12;
+      const gmHits = active
+        .filter(x => x.idx !== 1 && (x.branch === gm1 || x.branch === gm2))
+        .map(x => `${x.pos}지 ${BRANCHES[x.branch].kr}(${BRANCHES[x.branch].hanja})`);
+      res['공망'].push(`일주 공망: ${BRANCHES[gm1].kr}(${BRANCHES[gm1].hanja}) · ${BRANCHES[gm2].kr}(${BRANCHES[gm2].hanja})`);
+      res['공망'].push(gmHits.length ? `원국 해당: ${gmHits.join(', ')}` : '원국 해당: 없음');
+
+      return res;
+    }
+
+    // 17종 전통 신살 판별 (스크린샷 기준 정밀 일치)
+    function analyzeSinsal(pillars) {
+      const stemMap = [[], [], [], []];
+      const branchMap = [[], [], [], []];
+      const addUnique = (arr, name) => { if (!arr.includes(name)) arr.push(name); };
+
+      const dayP = pillars[1];
+      const monthP = pillars[2];
+      const yearP = pillars[3];
+      const dStem = dayP.stem;
+
+      const cheoneulMap = [[1,7],[0,8],[11,9],[11,9],[1,7],[0,8],[1,7],[2,6],[3,5],[3,5]];
+      const taegeukMap  = [[0,6],[0,6],[3,9],[3,9],[4,10,1,7],[4,10,1,7],[2,11],[2,11],[5,8],[5,8]];
+      const jeongrokMap = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0];
+      const mungokMap   = [11, 0, 2, 3, 2, 3, 5, 6, 8, 9];
+      const munchangMap = [5, 6, 8, 9, 8, 9, 11, 0, 2, 3];
+      const gwangwiMap  = [5, 5, 8, 8, 11, 11, 2, 2, 8, 8];
+      const yanginMap   = { 0: 3, 2: 6, 4: 6, 6: 9, 8: 0 };
+      const hongyeomMap = [6, 6, 2, 7, 4, 4, 10, 9, 0, 8];
+      const geumyeoMap  = [4, 5, 7, 8, 7, 8, 10, 11, 1, 2];
+
+      const cheonuiBranch = (monthP.branch + 11) % 12;
+
+      const getHwagae = b => [2,6,10].includes(b) ? 10 : [5,9,1].includes(b) ? 1 : [8,0,4].includes(b) ? 4 : 7;
+      const getYeokma = b => [2,6,10].includes(b) ? 8  : [5,9,1].includes(b) ? 11 : [8,0,4].includes(b) ? 2 : 5;
+      const hwagaeTargets = new Set([getHwagae(yearP.branch), getHwagae(dayP.branch)]);
+      const yeokmaTargets = new Set([getYeokma(yearP.branch), getYeokma(dayP.branch)]);
+
+      const baekhoPairs = [[0,4],[1,7],[2,10],[3,1],[4,4],[8,10],[9,1]];
+      const goegangPairs = [[6,4],[6,10],[8,4],[8,10]];
+      const gwimunPairs = [[0,9],[1,6],[2,7],[3,8],[4,11],[5,10]];
+
+      pillars.forEach((p, idx) => {
+        if (!p) return;
+        const st = p.stem, br = p.branch;
+
+        // 천간 신살
+        if (idx === 1 && goegangPairs.some(([s,b]) => s === st && b === br)) {
+          addUnique(stemMap[idx], '괴강살');
+        }
+        if (baekhoPairs.some(([s,b]) => s === st && b === br)) {
+          addUnique(stemMap[idx], '백호대살');
+          addUnique(branchMap[idx], '백호대살');
+        }
+        if ([0, 7].includes(st)) addUnique(stemMap[idx], '현침살');
+
+        // 지지 신살
+        if (cheoneulMap[dStem].includes(br)) addUnique(branchMap[idx], '천을귀인');
+        if (jeongrokMap[dStem] === br) addUnique(branchMap[idx], '정록');
+        if (br === cheonuiBranch) addUnique(branchMap[idx], '천의성');
+        if (gwangwiMap[dStem] === br) addUnique(branchMap[idx], '관귀학관');
+        if (mungokMap[dStem] === br) addUnique(branchMap[idx], '문곡귀인');
+        if (munchangMap[dStem] === br) addUnique(branchMap[idx], '문창귀인');
+        if (taegeukMap[dStem].includes(br)) addUnique(branchMap[idx], '태극귀인');
+        if (hwagaeTargets.has(br)) addUnique(branchMap[idx], '화개살');
+        if (idx === 1 && goegangPairs.some(([s,b]) => s === st && b === br)) {
+          addUnique(branchMap[idx], '괴강살');
+        }
+        if ([0, 3, 6, 9].includes(br)) addUnique(branchMap[idx], '도화살');
+        if ([3, 6, 7, 8].includes(br)) addUnique(branchMap[idx], '현침살');
+        if (yeokmaTargets.has(br)) addUnique(branchMap[idx], '역마살');
+        if (yanginMap[dStem] === br) addUnique(branchMap[idx], '양인살');
+        if (hongyeomMap[dStem] === br) addUnique(branchMap[idx], '홍염살');
+        if (geumyeoMap[dStem] === br) addUnique(branchMap[idx], '금여록');
+      });
+
+      // 귀문관살 (인접 지지 기준)
+      for (let i = 0; i < 3; i++) {
+        if (!pillars[i] || !pillars[i + 1]) continue;
+        const b1 = pillars[i].branch, b2 = pillars[i + 1].branch;
+        if (gwimunPairs.some(([x,y]) => (b1 === x && b2 === y) || (b1 === y && b2 === x))) {
+          addUnique(branchMap[i], '귀문관살');
+          addUnique(branchMap[i + 1], '귀문관살');
+        }
+      }
+
+      // 요약 리스트 (중복 제거)
+      const summary = [];
+      const order = [3, 2, 1, 0];
+      order.forEach(i => {
+        branchMap[i].forEach(n => addUnique(summary, n));
+        stemMap[i].forEach(n => addUnique(summary, n));
+      });
+
+      return { stemMap, branchMap, summary };
+    }
+
+    // 합에 따른 오행 변화 반영 (인접 천간합·육합 및 왕지 포함 삼합·방합)
+    function computeOhengWithHab(pillars, applyHab) {
+      const stemEls = pillars.map(p => p ? STEMS[p.stem].elIdx : null);
+      const branchEls = pillars.map(p => p ? BRANCHES[p.branch].elIdx : null);
+      const appliedNotes = [];
+
+      if (applyHab) {
+        const stemHabMap = [[0,5,2,'갑기합→토'],[1,6,3,'을경합→금'],[2,7,4,'병신합→수'],[3,8,0,'정임합→목'],[4,9,1,'무계합→화']];
+        const yukHabMap  = [[0,1,2,'자축합→토'],[2,11,0,'인해합→목'],[3,10,1,'묘술합→화'],[4,9,3,'진유합→금'],[5,8,4,'사신합→수']];
+
+        // 인접 천간합 & 지지육합
+        for (let i = 0; i < 3; i++) {
+          if (!pillars[i] || !pillars[i + 1]) continue;
+          const s1 = pillars[i].stem, s2 = pillars[i + 1].stem;
+          stemHabMap.forEach(([a, b, el, label]) => {
+            if ((s1 === a && s2 === b) || (s1 === b && s2 === a)) {
+              stemEls[i] = el; stemEls[i + 1] = el;
+              if (!appliedNotes.includes(label)) appliedNotes.push(label);
+            }
+          });
+          const b1 = pillars[i].branch, b2 = pillars[i + 1].branch;
+          yukHabMap.forEach(([a, b, el, label]) => {
+            if ((b1 === a && b2 === b) || (b1 === b && b2 === a)) {
+              branchEls[i] = el; branchEls[i + 1] = el;
+              if (!appliedNotes.includes(label)) appliedNotes.push(label);
+            }
+          });
+        }
+
+        // 삼합(완전 3합 및 왕지 포함 반합) & 방합
+        const activeBranches = pillars.map((p, i) => p ? { i, b: p.branch } : null).filter(Boolean);
+        const bSet = new Set(activeBranches.map(x => x.b));
+
+        const samDefs = [
+          { arr: [2,6,10], king: 6, el: 1, label: '인오술→화' },
+          { arr: [5,9,1],  king: 9, el: 3, label: '사유축→금' },
+          { arr: [8,0,4],  king: 0, el: 4, label: '신자진→수' },
+          { arr: [11,3,7], king: 3, el: 0, label: '해묘미→목' }
+        ];
+        samDefs.forEach(s => {
+          const present = s.arr.filter(x => bSet.has(x));
+          if (present.length >= 2 && bSet.has(s.king)) {
+            activeBranches.forEach(x => { if (s.arr.includes(x.b)) branchEls[x.i] = s.el; });
+            if (!appliedNotes.includes(s.label)) appliedNotes.push(s.label);
+          }
+        });
+
+        const bangDefs = [
+          { arr: [2,3,4], el: 0, label: '인묘진→목' },
+          { arr: [5,6,7], el: 1, label: '사오미→화' },
+          { arr: [8,9,10], el: 3, label: '신유술→금' },
+          { arr: [11,0,1], el: 4, label: '해자축→수' }
+        ];
+        bangDefs.forEach(bg => {
+          if (bg.arr.every(x => bSet.has(x))) {
+            activeBranches.forEach(x => { if (bg.arr.includes(x.b)) branchEls[x.i] = bg.el; });
+            if (!appliedNotes.includes(bg.label)) appliedNotes.push(bg.label);
+          }
+        });
+      }
+
+      const counts = [0, 0, 0, 0, 0];
+      let total = 0;
+      stemEls.forEach(el => { if (el !== null) { counts[el]++; total++; } });
+      branchEls.forEach(el => { if (el !== null) { counts[el]++; total++; } });
+      return { counts, total, appliedNotes };
+    }
+
+    // 십성 분포 (일간 '비견' 포함 8글자 / 삼주 6글자 기준)
+    function computeSipsungDist(pillars) {
+      const dayStem = pillars[1].stem;
+      const map = {};
+      let total = 0;
+      pillars.forEach((p, idx) => {
+        if (!p) return;
+        const stTg = idx === 1 ? '비견' : getTenGod(dayStem, p.stem);
+        const brTg = getTenGod(dayStem, BRANCHES[p.branch].mainStem);
+        map[stTg] = (map[stTg] || 0) + 1;
+        map[brTg] = (map[brTg] || 0) + 1;
+        total += 2;
+      });
+      const items = Object.entries(map)
+        .map(([label, count]) => ({ label, count }))
+        .sort((a, b) => b.count - a.count);
+      return { items, total };
+    }
+
+    // SVG 도넛 차트 렌더러 (선택 조각 바깥쪽 분리 강조)
+    function renderDonutSVG(containerId, slices, activeKey, onSelect) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap || !slices.length) return;
+
+      const total = slices.reduce((acc, s) => acc + s.value, 0);
+      const cx = 90, cy = 90, rOuter = 66, rInner = 40;
+      let startAngle = -Math.PI / 2;
+
+      const paths = slices.map(s => {
+        const frac = s.value / total;
+        const angle = frac * Math.PI * 2;
+        const endAngle = startAngle + angle;
+        const isActive = s.key === activeKey;
+        const midAngle = startAngle + angle / 2;
+        const offset = (isActive && slices.length > 1) ? 7 : 0;
+        const tx = (Math.cos(midAngle) * offset).toFixed(2);
+        const ty = (Math.sin(midAngle) * offset).toFixed(2);
+
+        let dPath = '';
+        if (slices.length === 1) {
+          dPath = `M ${cx} ${cy - rOuter} A ${rOuter} ${rOuter} 0 1 1 ${cx - 0.01} ${cy - rOuter} Z M ${cx} ${cy - rInner} A ${rInner} ${rInner} 0 1 0 ${cx - 0.01} ${cy - rInner} Z`;
+        } else {
+          const x1 = cx + rOuter * Math.cos(startAngle), y1 = cy + rOuter * Math.sin(startAngle);
+          const x2 = cx + rOuter * Math.cos(endAngle),   y2 = cy + rOuter * Math.sin(endAngle);
+          const x3 = cx + rInner * Math.cos(endAngle),   y3 = cy + rInner * Math.sin(endAngle);
+          const x4 = cx + rInner * Math.cos(startAngle), y4 = cy + rInner * Math.sin(startAngle);
+          const largeArc = angle > Math.PI ? 1 : 0;
+          dPath = `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${x3.toFixed(2)} ${y3.toFixed(2)} A ${rInner} ${rInner} 0 ${largeArc} 0 ${x4.toFixed(2)} ${y4.toFixed(2)} Z`;
+        }
+
+        startAngle = endAngle;
+        return `<path d="${dPath}" fill="${s.color}" fill-rule="evenodd" data-key="${s.key}" class="donut-slice" transform="translate(${tx}, ${ty})" />`;
+      }).join('');
+
+      const activeSlice = slices.find(s => s.key === activeKey) || slices[0];
+      wrap.innerHTML = `
+        <svg viewBox="0 0 180 180" class="w-[144px] h-[144px] sm:w-[154px] sm:h-[154px] overflow-visible select-none">
+          ${paths}
+          <text x="90" y="95" text-anchor="middle" fill="#222222" font-size="16" font-weight="700">${activeSlice.label}</text>
+        </svg>
+      `;
+
+      wrap.querySelectorAll('.donut-slice').forEach(el => {
+        el.addEventListener('click', () => onSelect(el.dataset.key));
+      });
+    }
+
+    /* =========================================================================
+       5. COMPREHENSIVE SAJU READING GENERATOR
+       ========================================================================= */
+    function generateReadings(pillars, interactions) {
+      const active = pillars.filter(Boolean);
+      const dayP = pillars[1];
+      const dayStem = STEMS[dayP.stem];
+      const dayBranch = BRANCHES[dayP.branch];
+      const dayEl = dayStem.elIdx;
+      const resourceEl = (dayEl + 4) % 5; // 인성(나를 생하는 오행)
+
+      // 1. 오행 분포 및 일간 강약
+      const counts = [0, 0, 0, 0, 0];
+      active.forEach(p => {
+        counts[STEMS[p.stem].elIdx]++;
+        counts[BRANCHES[p.branch].elIdx]++;
+      });
+      const totalChars = active.length * 2;
+
+      // 득령(월지), 득지(일지), 득세(전체 비율)
+      const supportCount = counts[dayEl] + counts[resourceEl];
+      const monthEl = BRANCHES[pillars[2].branch].elIdx;
+      const deukryeong = (monthEl === dayEl || monthEl === resourceEl);
+      const supportRatio = supportCount / totalChars;
+
+      let strength = '중화(균형형)';
+      if ((supportRatio >= 0.5 && deukryeong) || supportRatio >= 0.62) strength = '신강(주체적 에너지 강함)';
+      else if (supportRatio <= 0.34 && !deukryeong) strength = '신약(유연·수용형)';
+
+      const maxCnt = Math.max(...counts);
+      const minCnt = Math.min(...counts);
+      const strongEls = counts.map((c, i) => c === maxCnt ? i : -1).filter(i => i >= 0);
+      const weakEls = counts.map((c, i) => c === minCnt ? i : -1).filter(i => i >= 0);
+
+      // 개운 오행 추천: 신약이면 비겁/인성, 신강이면 식상/재성/관성 중 부족한 오행
+      const preferred = strength.startsWith('신약')
+        ? [resourceEl, dayEl]
+        : [(dayEl + 1) % 5, (dayEl + 2) % 5, (dayEl + 3) % 5];
+      let luckEl = preferred[0];
+      preferred.forEach(el => { if (counts[el] < counts[luckEl]) luckEl = el; });
+
+      // 2. 십성 그룹(비겁·식상·재성·관성·인성) 우세 판별
+      const groupScores = { '비겁': 0, '식상': 0, '재성': 0, '관성': 0, '인성': 0 };
+      const tgToGroup = tg => {
+        if (tg === '비견' || tg === '겁재') return '비겁';
+        if (tg === '식신' || tg === '상관') return '식상';
+        if (tg === '편재' || tg === '정재') return '재성';
+        if (tg === '편관' || tg === '정관') return '관성';
+        return '인성';
+      };
+      pillars.forEach((p, idx) => {
+        if (!p) return;
+        if (idx !== 1) groupScores[tgToGroup(getTenGod(dayP.stem, p.stem))]++;
+        const brTg = getTenGod(dayP.stem, BRANCHES[p.branch].mainStem);
+        groupScores[tgToGroup(brTg)] += (idx === 2 ? 1.5 : 1); // 월지 가중치
+      });
+      const dominantGroup = Object.entries(groupScores).sort((a, b) => b[1] - a[1])[0][0];
+
+      // 3. 일주 성격 풀이
+      const dayBranchTg = getTenGod(dayP.stem, dayBranch.mainStem);
+      const dayStage = getTwelveStage(dayP.stem, dayP.branch);
+      const iljuText = `
+        <p><strong>${dayStem.kr}${dayBranch.kr}(${dayStem.hanja}${dayBranch.hanja}) 일주</strong>는 <strong>${dayStem.colorName} ${dayBranch.animal}</strong>의 물상을 지니고 있습니다. ${dayStem.meaning}</p>
+        <p>일지에 <strong>${dayBranch.kr}(${dayBranch.hanja} · ${dayBranchTg})</strong>과 12운성 <strong>${dayStage}</strong>의 기운을 깔고 있어, 겉으로 드러나는 태도와 내면의 실속이 조화를 이루며 ${dayBranch.meaning}이 삶의 든든한 바탕이 됩니다.</p>
+      `;
+
+      // 4. 영역별 탭 풀이
+      const personalityMap = {
+        '비겁': '주체성과 독립심이 뚜렷한 타입입니다. 스스로 결정하고 밀고 나가는 힘이 강하며, 경쟁 상황에서도 쉽게 흔들리지 않는 뚝심이 장점입니다.',
+        '식상': '표현력과 창의적인 감각이 풍부한 타입입니다. 새로운 아이디어를 말·글·결과물로 풀어내는 재능이 뛰어나며 자유로운 환경에서 빛을 발합니다.',
+        '재성': '현실 감각과 실행력이 뛰어난 타입입니다. 목표를 세우면 결과를 만들어내는 추진력이 좋고, 사람과 자원을 효율적으로 관리하는 능력이 돋보입니다.',
+        '관성': '책임감과 원칙을 중시하는 신뢰형 타입입니다. 맡은 역할을 끝까지 해내는 성실함과 조직·사회 속에서 인정받는 명예운이 강합니다.',
+        '인성': '사고력이 깊고 배움을 즐기는 지성형 타입입니다. 상황을 차분히 통찰하는 안목이 뛰어나며, 따뜻한 포용력으로 주변의 신뢰를 얻습니다.'
+      };
+
+      const careerMap = {
+        '비겁': '독립적인 의사결정이 가능한 전문직, 프리랜서, 창업, 프로젝트 리더, 스포츠·영업 등 실력 중심 분야에서 강점을 발휘합니다. 재물은 스스로의 역량과 네트워크를 키울수록 안정적으로 늘어납니다.',
+        '식상': '기획, 디자인, 콘텐츠 제작, 교육, 연구개발, 요리·미용·예술 등 창의력과 표현력이 중요한 분야에 잘 맞습니다. 꾸준한 결과물 축적이 곧 재물운으로 연결됩니다.',
+        '재성': '금융, 경영, 마케팅, 무역, 부동산, 유통, 사업 운영 등 흐름을 읽고 가치를 창출하는 분야가 유리합니다. 수익 구조를 체계적으로 관리하면 재물 복이 크게 열립니다.',
+        '관성': '공직, 대기업, 법조·행정, 컨설팅, 관리직, 자격 기반 전문직처럼 체계와 신뢰가 중요한 조직에서 두각을 나타냅니다. 명예와 직위가 올라갈수록 자연스럽게 재물도 따릅니다.',
+        '인성': '학문, 연구, IT·데이터, 출판, 상담, 의료·교육, 기획 전략 등 전문 지식과 통찰을 다루는 분야와 궁합이 좋습니다. 문서·자격·지식 자산이 장기적인 재물 기반이 됩니다.'
+      };
+
+      const loveNotes = [];
+      if (interactions['지지육합'].length || interactions['천간합'].length) {
+        loveNotes.push('명식 내에 합(合)의 기운이 있어 타인과 자연스럽게 어울리고 인연을 끌어당기는 친화력이 좋습니다.');
+      }
+      if (interactions['지지충'].length) {
+        loveNotes.push('충(沖) 기운이 있어 감정이 빠르게 오르내릴 수 있으므로, 가까운 사이일수록 대화 템포를 한 박자 늦추면 관계가 훨씬 깊어집니다.');
+      }
+      if (interactions['원진'].length) {
+        loveNotes.push('원진 기운이 작용해 사소한 서운함이 쌓이기 쉬우므로, 속마음을 부드럽고 솔직하게 표현하는 습관이 도움이 됩니다.');
+      }
+
+      const loveText = `
+        <p>배우자·가까운 인연을 뜻하는 일지에 <strong>${dayBranch.kr}(${dayBranch.hanja} · ${dayBranchTg})</strong> 기운이 자리하고 있습니다.</p>
+        <p><strong>${dayBranchTg}</strong> 성향상 연애와 대인관계에서는 ${TEN_GOD_DESC[dayBranchTg]}</p>
+        <p>${loveNotes.length ? loveNotes.join(' ') : '전반적으로 무난하고 안정적인 관계 흐름을 보이며, 서로의 생활 리듬과 가치관을 존중해 주는 파트너와 오랜 인연을 이어가기 좋습니다.'}</p>
+      `;
+
+      // 올해 세운 동적 계산
+      const currentYear = new Date().getFullYear();
+      const curYStemIdx = ((currentYear - 4) % 10 + 10) % 10;
+      const curYBranchIdx = ((currentYear - 4) % 12 + 12) % 12;
+      const curYStem = STEMS[curYStemIdx];
+      const curYBranch = BRANCHES[curYBranchIdx];
+      const curYearTitle = `${currentYear} ${curYStem.kr}${curYBranch.kr}년 운세`;
+
+      const tgCurStem = getTenGod(dayP.stem, curYStemIdx);
+      const tgCurBranch = getTenGod(dayP.stem, curYBranch.mainStem);
+      const userBranches = active.map(p => p.branch);
+      const curYearNotes = [];
+
+      const yukPairs = { 0:1, 1:0, 2:11, 11:2, 3:10, 10:3, 4:9, 9:4, 5:8, 8:5, 6:7, 7:6 };
+      const chungPairs = { 0:6, 6:0, 1:7, 7:1, 2:8, 8:2, 3:9, 9:3, 4:10, 10:4, 5:11, 11:5 };
+      const wonPairs = { 0:7, 7:0, 1:6, 6:1, 2:9, 9:2, 3:8, 8:3, 4:11, 11:4, 5:10, 10:5 };
+
+      if (userBranches.includes(yukPairs[curYBranchIdx])) {
+        const partner = BRANCHES[yukPairs[curYBranchIdx]];
+        curYearNotes.push(`${partner.kr}(${partner.hanja})-${curYBranch.kr}(${curYBranch.hanja}) 육합이 형성되어 귀인의 도움이나 반가운 협력 기회가 들어옵니다.`);
+      }
+      if (userBranches.includes(chungPairs[curYBranchIdx])) {
+        const partner = BRANCHES[chungPairs[curYBranchIdx]];
+        curYearNotes.push(`${partner.kr}(${partner.hanja})-${curYBranch.kr}(${curYBranch.hanja}) 충이 작용하여 주거·직장·환경 변화나 새로운 전환점이 생길 수 있습니다.`);
+      }
+      if (userBranches.includes(wonPairs[curYBranchIdx])) {
+        const partner = BRANCHES[wonPairs[curYBranchIdx]];
+        curYearNotes.push(`${partner.kr}(${partner.hanja})-${curYBranch.kr}(${curYBranch.hanja}) 원진 기운이 있어 대인관계에서 오해가 생기지 않도록 부드러운 소통이 좋습니다.`);
+      }
+
+      const yearCurrentText = `
+        <p><strong>${currentYear}년 ${curYStem.kr}${curYBranch.kr}(${curYStem.hanja}${curYBranch.hanja})년</strong>은 ${dayStem.kr}(${dayStem.hanja}) 일간에게 천간 <strong>${tgCurStem}</strong>, 지지 <strong>${tgCurBranch}</strong>의 기운이 들어오는 해입니다.</p>
+        <p>올해는 천간 ${curYStem.el}(${curYStem.hanja})과 지지 ${curYBranch.el}(${curYBranch.hanja})의 흐름 속에서 <strong>${tgCurStem}</strong>의 에너지를 살려 주도적으로 움직이고, <strong>${tgCurBranch}</strong>의 현실적 기반을 다지기에 좋은 시기입니다.</p>
+        <p>${curYearNotes.length ? curYearNotes.join(' ') : '큰 충돌 없이 안정적인 흐름이므로, 상반기에는 계획을 정리하고 하반기에 실행력을 높이는 전략을 추천합니다.'}</p>
+      `;
+
+      return {
+        counts, totalChars, strength, strongEls, weakEls, luckEl, iljuText, curYearTitle,
+        tabs: {
+          personality: `<p>명식에서 가장 두드러지는 기운은 <strong>${dominantGroup}</strong>입니다.</p><p>${personalityMap[dominantGroup]}</p><p>일간 강약은 <strong>${strength}</strong> 흐름으로, 자신의 페이스를 지키며 ${ELEMENT_INFO[luckEl].name} 기운을 보완할 때 균형이 가장 좋아집니다.</p>`,
+          career: `<p><strong>${dominantGroup}</strong> 중심의 커리어 적성이 강하게 나타납니다.</p><p>${careerMap[dominantGroup]}</p>`,
+          love: loveText,
+          yearCurrent: yearCurrentText
+        }
+      };
+    }
+
+    /* =========================================================================
+       6. CUTE PASTEL SVG ANIMAL AVATAR (12 ZODIAC)
+       ========================================================================= */
+    function renderAnimalSVG(stemIdx, branchIdx, size = 66) {
+      const el = STEMS[stemIdx].el;
+      const fill = { '목': '#dceef5', '화': '#fae0e0', '토': '#fdf0d9', '금': '#ffffff', '수': '#cfd6e0' }[el];
+      const accent = { '목': '#7ab4c7', '화': '#e28287', '토': '#e8b674', '금': '#c5b8b8', '수': '#8a9bb0' }[el];
+      const stroke = '#6e5c5c';
+
+      const ears = {
+        0: `<circle cx="23" cy="24" r="9" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/><circle cx="23" cy="24" r="4.5" fill="${accent}" opacity="0.55"/><circle cx="57" cy="24" r="9" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/><circle cx="57" cy="24" r="4.5" fill="${accent}" opacity="0.55"/>`,
+        1: `<path d="M20 26 Q14 14 25 18" fill="none" stroke="${stroke}" stroke-width="2.8" stroke-linecap="round"/><path d="M60 26 Q66 14 55 18" fill="none" stroke="${stroke}" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="22" cy="30" rx="6" ry="3.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/><ellipse cx="58" cy="30" rx="6" ry="3.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`,
+        2: `<circle cx="24" cy="24" r="7.5" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/><circle cx="56" cy="24" r="7.5" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>`,
+        3: `<ellipse cx="30" cy="18" rx="5.5" ry="13" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/><ellipse cx="50" cy="18" rx="5.5" ry="13" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/><ellipse cx="30" cy="18" rx="2.5" ry="7.5" fill="${accent}" opacity="0.5"/><ellipse cx="50" cy="18" rx="2.5" ry="7.5" fill="${accent}" opacity="0.5"/>`,
+        4: `<path d="M26 24 L20 13 M26 20 L29 14" stroke="${accent}" stroke-width="2.8" stroke-linecap="round"/><path d="M54 24 L60 13 M54 20 L51 14" stroke="${accent}" stroke-width="2.8" stroke-linecap="round"/>`,
+        5: `<circle cx="40" cy="18" r="3" fill="${accent}"/><path d="M36 22 Q40 16 44 22" fill="none" stroke="${stroke}" stroke-width="2"/>`,
+        6: `<path d="M25 27 L22 14 L32 23 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/><path d="M55 27 L58 14 L48 23 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>`,
+        7: `<circle cx="22" cy="30" r="6" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/><circle cx="58" cy="30" r="6" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/><circle cx="34" cy="21" r="6" fill="${fill}" stroke="${stroke}" stroke-width="2"/><circle cx="46" cy="21" r="6" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`,
+        8: `<circle cx="17" cy="40" r="7" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/><circle cx="63" cy="40" r="7" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>`,
+        9: `<path d="M34 22 Q36 12 40 17 Q44 11 46 22" fill="${accent}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>`,
+        10: `<path d="M22 32 L21 17 L33 25 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/><path d="M24 29 L24 21 L30 26 Z" fill="${accent}" opacity="0.55"/><path d="M58 32 L59 17 L47 25 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/><path d="M56 29 L56 21 L50 26 Z" fill="${accent}" opacity="0.55"/>`,
+        11: `<path d="M21 28 L19 18 L31 23 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/><path d="M59 28 L61 18 L49 23 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>`
+      };
+
+      const face = branchIdx === 2
+        ? `<path d="M36 27 L44 27 M38 30 L42 30" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="40" cy="42.5" rx="2.6" ry="1.9" fill="${stroke}"/><path d="M36.5 46 Q40 49 43.5 46" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`
+        : branchIdx === 11
+        ? `<ellipse cx="40" cy="44" rx="6.5" ry="4.5" fill="${accent}" opacity="0.65" stroke="${stroke}" stroke-width="1.5"/><circle cx="38" cy="44" r="1.2" fill="${stroke}"/><circle cx="42" cy="44" r="1.2" fill="${stroke}"/>`
+        : `<ellipse cx="40" cy="42.5" rx="2.6" ry="1.9" fill="${stroke}"/><path d="M36.5 46 Q40 49 43.5 46" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`;
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          ${ears[branchIdx] || ears[10]}
+          <ellipse cx="40" cy="41" rx="22" ry="19" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>
+          <ellipse cx="27" cy="44" rx="3.8" ry="2.2" fill="#f3a6a6" opacity="0.55"/>
+          <ellipse cx="53" cy="44" rx="3.8" ry="2.2" fill="#f3a6a6" opacity="0.55"/>
+          <circle cx="32.5" cy="38.5" r="2.3" fill="${stroke}"/>
+          <circle cx="47.5" cy="38.5" r="2.3" fill="${stroke}"/>
+          ${face}
+          <path d="M27 59 Q40 55 53 59 L55 70 L25 70 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="52" cy="57" r="4.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       7. APP STATE, NAVIGATION & VIEW RENDERERS
+       ========================================================================= */
+    const STORAGE_KEY = 'saju_saved_profiles_v2';
+    const DEMO_PROFILE = {
+      id: 'demo-dogeon', name: '도건', gender: '남자',
+      year: 2010, month: 3, day: 1, hour: 2, minute: 0,
+      unknownTime: false, city: '구미시', useSolarTime: true, jasiMode: 'yaja'
+    };
+    const DEMO_PROFILE_2 = {
+      id: 'demo-gyeongjin', name: '경진 체험', gender: '남자',
+      year: 2003, month: 3, day: 8, hour: 4, minute: 0,
+      unknownTime: false, city: '서울특별시', useSolarTime: true, jasiMode: 'yaja'
+    };
+    const DEMO_PROFILE_3 = {
+      id: 'demo-jeongmyo', name: '정묘 체험', gender: '여자',
+      year: 2002, month: 6, day: 28, hour: 12, minute: 0,
+      unknownTime: true, city: '서울특별시', useSolarTime: false, jasiMode: 'yaja'
+    };
+
+    let currentProfile = null;
+    let activeView = 'home';
+    let activeInteractionTab = '천간합';
+    let activeReadingTab = 'personality';
+    let applyHabOheng = false;
+    let selectedOhengKey = null;
+    let selectedSipsungKey = null;
+    let lastRenderData = null;
+    let selectedGender = '남자';
+    let selectedCal = 'solar';
+    let selectedJasiMode = 'yaja';
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-active');
+      void el.offsetWidth;
+      el.classList.add('toast-active');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('toast-active');
+      }, 2300);
+    }
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function writeSaved(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {
+        showToast('브라우저 저장 공간을 사용할 수 없습니다.');
+      }
+      renderSavedList();
+    }
+
+    function navigateTo(viewName) {
+      activeView = viewName;
+      ['home', 'result', 'saved', 'guide'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+
+      const navResultBtn = document.getElementById('nav-result');
+      navResultBtn.classList.toggle('hidden', !currentProfile);
+
+      const activeCls = 'bg-white text-neutral-900 font-bold shadow-sm';
+      const idleCls = 'text-neutral-600 hover:text-neutral-900 font-medium';
+      ['home', 'result', 'saved', 'guide'].forEach(v => {
+        const btn = document.getElementById(`nav-${v}`);
+        if (!btn) return;
+        const isVis = btn.classList.contains('hidden');
+        const base = v === 'guide'
+          ? 'nav-btn hidden md:inline-flex px-3 sm:px-4 py-1.5 rounded-lg text-[13px] transition cursor-pointer'
+          : 'nav-btn px-3 sm:px-4 py-1.5 rounded-lg text-[13px] transition cursor-pointer';
+        btn.className = `${base} ${v === viewName ? activeCls : idleCls}`;
+        if (v === 'result' && !currentProfile) btn.classList.add('hidden');
+        if (v !== 'guide' && v !== 'result' && isVis) btn.classList.remove('hidden');
+      });
+
+      if (viewName === 'saved') renderSavedList();
+      if (viewName === 'result') {
+        selectedOhengKey = null;
+        selectedSipsungKey = null;
+        renderResultView();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderTodayIljin() {
+      const now = new Date();
+      const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+      const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+      const dow = weekdays[now.getDay()];
+
+      const utcNoon = new Date(Date.UTC(y, m - 1, d, 3, 0)); // KST 12:00
+      const { yearPillar, monthPillar } = getYearAndMonthPillars(utcNoon, y);
+      const dayPillar = getDayPillar(y, m, d);
+      const lunar = solarToLunar(y, m, d);
+
+      const ys = STEMS[yearPillar.stem], yb = BRANCHES[yearPillar.branch];
+      const ms = STEMS[monthPillar.stem], mb = BRANCHES[monthPillar.branch];
+      const ds = STEMS[dayPillar.stem], db = BRANCHES[dayPillar.branch];
+
+      document.getElementById('header-today-text').textContent =
+        `오늘 ${y}.${pad2(m)}.${pad2(d)} (${dow}) · ${ds.kr}${db.kr}일(${ds.hanja}${db.hanja})`;
+
+      document.getElementById('today-date-label').textContent =
+        `${y}.${pad2(m)}.${pad2(d)} (${dow}) · 음 ${lunar.isLeap ? '윤' : ''}${lunar.month}.${lunar.day}`;
+
+      const cards = [
+        { label: '오늘의 일주', st: ds, br: db },
+        { label: '이달의 월주', st: ms, br: mb },
+        { label: '올해의 년주', st: ys, br: yb }
+      ];
+
+      document.getElementById('today-pillars-grid').innerHTML = cards.map(c => `
+        <div class="bg-[#f8f8f7] rounded-2xl p-2.5 border border-neutral-200/70 space-y-1.5">
+          <div class="text-[11px] font-medium text-neutral-500">${c.label}</div>
+          <div class="grid grid-cols-2 gap-1">
+            <div class="py-1.5 rounded-lg ${c.st.elClass} text-[14px] font-bold">${c.st.kr}${c.st.hanja}</div>
+            <div class="py-1.5 rounded-lg ${c.br.elClass} text-[14px] font-bold">${c.br.kr}${c.br.hanja}</div>
+          </div>
+          <div class="text-[11px] text-neutral-500">${c.st.colorName} ${c.br.animal}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('today-tip').innerHTML =
+        `오늘은 <strong>${ds.kr}${db.kr}(${ds.colorName} ${db.animal})</strong>의 날입니다. ${ds.meaning}`;
+    }
+
+    function renderSavedList() {
+      const list = loadSaved();
+      document.getElementById('nav-saved-count').textContent = list.length;
+
+      const container = document.getElementById('panel-saved');
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="sm:col-span-2 lg:col-span-3 bg-white rounded-3xl border border-neutral-200/80 p-12 text-center space-y-2.5">
+            <div class="text-[32px]">📜</div>
+            <div class="text-[16px] font-bold text-neutral-800">저장된 명식이 아직 없습니다</div>
+            <p class="text-[13px] text-neutral-500 leading-relaxed">사주 풀이를 확인한 뒤 <strong>명식 저장하기</strong> 버튼을 눌러 보관해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(p => {
+        const dp = getDayPillar(p.year, p.month, p.day);
+        const st = STEMS[dp.stem], br = BRANCHES[dp.branch];
+        const timeStr = p.unknownTime ? '시간 모름' : `${pad2(p.hour)}:${pad2(p.minute)} ${p.city}`;
+        return `
+          <div class="bg-white rounded-3xl p-4 border border-neutral-200/80 hover:border-neutral-300 flex items-center justify-between gap-3 shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition">
+            <button type="button" data-load-id="${p.id}" class="saved-load-btn flex items-center gap-3.5 text-left flex-1 min-w-0 cursor-pointer">
+              <div class="w-13 h-13 rounded-full bg-[#f2eded] border border-neutral-200/70 flex items-center justify-center shrink-0 p-1">
+                ${renderAnimalSVG(dp.stem, dp.branch, 44)}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-[15.5px] text-neutral-900 truncate">${p.name}</span>
+                  <span class="text-[11.5px] px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-700 font-semibold shrink-0">${st.kr}${br.kr}일주</span>
+                </div>
+                <div class="text-[12px] text-neutral-500 truncate mt-1">양 ${p.year}/${pad2(p.month)}/${pad2(p.day)} · ${p.gender}</div>
+                <div class="text-[11.5px] text-neutral-400 truncate">${timeStr}</div>
+              </div>
+            </button>
+            <button type="button" data-del-id="${p.id}" aria-label="명식 삭제" class="saved-del-btn w-8 h-8 rounded-full text-neutral-400 hover:bg-rose-50 hover:text-rose-500 flex items-center justify-center shrink-0 transition cursor-pointer">
+              ✕
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.saved-load-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = list.find(x => x.id === btn.dataset.loadId);
+          if (!target) return;
+          openProfile(target);
+        });
+      });
+
+      container.querySelectorAll('.saved-del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          writeSaved(list.filter(x => x.id !== btn.dataset.delId));
+          showToast('저장된 명식을 삭제했습니다.');
+        });
+      });
+    }
+
+    function openProfile(profileObj) {
+      currentProfile = { ...profileObj };
+      activeInteractionTab = '천간합';
+      activeReadingTab = 'personality';
+      applyHabOheng = false;
+      document.getElementById('chk-hab-oheng').checked = false;
+      navigateTo('result');
+    }
+
+    function renderResultView() {
+      if (!currentProfile) return;
+      const p = currentProfile;
+      const timings = computeBirthTimings(p);
+      const { realUtcDate, solarLocal, hist, lon, lonOffsetMin, dstApplied } = timings;
+
+      const { yearPillar, monthPillar } = getYearAndMonthPillars(realUtcDate, p.year);
+      const { dayPillar, hourPillar, jasiNote } = getDayAndHourPillars(solarLocal, p.unknownTime, p.jasiMode || 'yaja');
+
+      const pillars = [hourPillar, dayPillar, monthPillar, yearPillar];
+      const interactions = analyzeInteractions(pillars);
+      const sinsal = analyzeSinsal(pillars);
+      const readings = generateReadings(pillars, interactions);
+      const daeun = computeDaeun(realUtcDate, yearPillar.stem, monthPillar, p.gender, dayPillar.stem, p.year);
+
+      lastRenderData = { pillars, interactions, sinsal, readings, daeun };
+
+      const dayStem = STEMS[dayPillar.stem];
+      const dayBranch = BRANCHES[dayPillar.branch];
+      const lunar = solarToLunar(p.year, p.month, p.day);
+
+      document.getElementById('header-name').textContent = `${p.name}님의 사주 만세력`;
+      document.getElementById('avatar-container').innerHTML = renderAnimalSVG(dayPillar.stem, dayPillar.branch, 68);
+      document.getElementById('ilju-label').textContent = `${dayStem.kr}${dayBranch.kr}(${dayStem.colorName} ${dayBranch.animal})`;
+      document.getElementById('rtab-current-year').textContent = readings.curYearTitle;
+
+      document.getElementById('meta-solar').textContent = p.unknownTime
+        ? `양 ${p.year}/${pad2(p.month)}/${pad2(p.day)} 시간 모름 ${p.gender}`
+        : `양 ${p.year}/${pad2(p.month)}/${pad2(p.day)} ${pad2(p.hour)}:${pad2(p.minute)} ${p.city} ${p.gender}`;
+
+      document.getElementById('meta-lunar').textContent = p.unknownTime
+        ? `음(${lunar.isLeap ? '윤달' : '평달'}) ${lunar.year}/${pad2(lunar.month)}/${pad2(lunar.day)}`
+        : `음(${lunar.isLeap ? '윤달' : '평달'}) ${lunar.year}/${pad2(lunar.month)}/${pad2(lunar.day)} ${pad2(p.hour)}:${pad2(p.minute)}`;
+
+      const solarBtn = document.getElementById('btn-toggle-solar-time');
+      const baseLonMin = lon !== null ? Math.trunc(Math.round((lon - hist.stdMeridian) * 240) / 60) : 0;
+      if (p.unknownTime) {
+        solarBtn.textContent = '시간 모름 · 삼주(년·월·일) 기준 분석';
+        solarBtn.classList.remove('underline');
+      } else if (lon === null) {
+        solarBtn.textContent = '지역시 보정 없음';
+        solarBtn.classList.remove('underline');
+      } else if (p.useSolarTime) {
+        const parts = [`지역 ${lonOffsetMin}분`];
+        if (dstApplied) parts.push('서머타임 -60분');
+        if (hist.isHalfHourEra) parts.push('UTC+8:30 표준시');
+        solarBtn.textContent = `지역시: 양 ${solarLocal.year}/${pad2(solarLocal.month)}/${pad2(solarLocal.day)} ${pad2(solarLocal.hour)}:${pad2(solarLocal.minute)} (보정: ${parts.join(', ')})`;
+        solarBtn.classList.add('underline');
+      } else {
+        solarBtn.textContent = `지역시 보정 꺼짐 (클릭하여 지역 ${baseLonMin}분 보정 적용)`;
+        solarBtn.classList.add('underline');
+      }
+
+      const notices = [];
+      if (p.unknownTime) {
+        const jeolInfo = getJeolipInfoOnDate(p.year, p.month, p.day);
+        if (jeolInfo) {
+          notices.push(`이 날은 <strong>${jeolInfo.name}</strong> 절입일(${jeolInfo.timeStr} KST)입니다. 정오(12:00) 기준으로 산출되었으며, 절입 시각 이전 출생 시 월주${jeolInfo.name === '입춘' ? '·년주' : ''}가 달라질 수 있습니다.`);
+        }
+      }
+      if (jasiNote) notices.push(jasiNote);
+      const noticeEl = document.getElementById('meta-extra-notice');
+      if (notices.length) {
+        noticeEl.innerHTML = notices.join('<br />');
+        noticeEl.classList.remove('hidden');
+      } else {
+        noticeEl.classList.add('hidden');
+      }
+
+      // 4주 표 렌더링
+      pillars.forEach((pl, idx) => {
+        if (!pl) {
+          document.getElementById(`c-stem-tg-${idx}`).textContent = '-';
+          document.getElementById(`c-stem-card-${idx}`).innerHTML = `
+            <div class="w-full h-[64px] rounded-xl border border-dashed border-neutral-300 bg-white/70 flex flex-col items-center justify-center text-neutral-400">
+              <span class="text-[18px] font-bold leading-none">?</span>
+              <span class="text-[10.5px] mt-1">시간 모름</span>
+            </div>`;
+          document.getElementById(`c-branch-card-${idx}`).innerHTML = `
+            <div class="w-full h-[64px] rounded-xl border border-dashed border-neutral-300 bg-white/70 flex flex-col items-center justify-center text-neutral-400">
+              <span class="text-[18px] font-bold leading-none">?</span>
+              <span class="text-[10.5px] mt-1">미상</span>
+            </div>`;
+          document.getElementById(`c-branch-tg-${idx}`).textContent = '-';
+          document.getElementById(`c-hidden-${idx}`).textContent = '-';
+          document.getElementById(`c-stage-${idx}`).textContent = '-';
+          document.getElementById(`c-sinsal-${idx}`).textContent = '-';
+          return;
+        }
+
+        const st = STEMS[pl.stem];
+        const br = BRANCHES[pl.branch];
+        const stemTg = idx === 1 ? '비견' : getTenGod(dayPillar.stem, pl.stem);
+        const branchTg = getTenGod(dayPillar.stem, br.mainStem);
+
+        document.getElementById(`c-stem-tg-${idx}`).textContent = stemTg;
+        document.getElementById(`c-stem-card-${idx}`).innerHTML = `
+          <button type="button" data-type="stem" data-char-idx="${pl.stem}" data-pillar-idx="${idx}"
+            class="char-card w-full h-[64px] rounded-xl ${st.elClass} flex flex-col items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:brightness-95 active:scale-95 transition cursor-pointer">
+            <span class="text-[19px] font-bold tracking-tight leading-tight">${st.kr}${st.hanja}</span>
+            <span class="text-[11.5px] opacity-80 mt-0.5 font-medium">${st.polarity}${st.el}</span>
+          </button>`;
+        document.getElementById(`c-branch-card-${idx}`).innerHTML = `
+          <button type="button" data-type="branch" data-char-idx="${pl.branch}" data-pillar-idx="${idx}"
+            class="char-card w-full h-[64px] rounded-xl ${br.elClass} flex flex-col items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:brightness-95 active:scale-95 transition cursor-pointer">
+            <span class="text-[19px] font-bold tracking-tight leading-tight">${br.kr}${br.hanja}</span>
+            <span class="text-[11.5px] opacity-80 mt-0.5 font-medium">${br.polarity}${br.el}</span>
+          </button>`;
+        document.getElementById(`c-branch-tg-${idx}`).textContent = branchTg;
+        document.getElementById(`c-hidden-${idx}`).textContent = br.hidden;
+        document.getElementById(`c-stage-${idx}`).textContent = getTwelveStage(dayPillar.stem, pl.branch);
+        document.getElementById(`c-sinsal-${idx}`).textContent = getTwelveSinsal(yearPillar.branch, pl.branch);
+      });
+
+      document.querySelectorAll('.char-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openCharModal(btn.dataset.type, parseInt(btn.dataset.charIdx, 10), parseInt(btn.dataset.pillarIdx, 10));
+        });
+      });
+
+      renderInteractionSection();
+      renderSinsalSection(pillars, sinsal);
+      renderDonutSection();
+      document.getElementById('reading-ilju').innerHTML = readings.iljuText;
+      renderReadingTab();
+      renderDaeunSection(daeun, p.year);
+    }
+
+    function renderInteractionSection() {
+      if (!lastRenderData) return;
+      const { interactions } = lastRenderData;
+
+      const pillsEl = document.getElementById('interaction-pills');
+      pillsEl.innerHTML = INTERACTION_TABS.map(tab => {
+        const isActive = tab === activeInteractionTab;
+        const hasHit = tab === '공망'
+          ? interactions[tab].some(t => t.includes('해당') && !t.includes('없음'))
+          : interactions[tab].length > 0;
+        const cls = isActive
+          ? 'bg-[#2b2b2b] text-white font-semibold'
+          : 'bg-[#e7e6e3] text-neutral-600 hover:bg-neutral-300/80 font-medium';
+        const dot = hasHit
+          ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#f7b727]' : 'bg-amber-500'}"></span>`
+          : '';
+        return `
+          <button type="button" data-itab="${tab}" class="itab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] transition cursor-pointer ${cls}">
+            ${tab}${dot}
+          </button>`;
+      }).join('');
+
+      pillsEl.querySelectorAll('.itab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeInteractionTab = btn.dataset.itab;
+          renderInteractionSection();
+        });
+      });
+
+      const items = interactions[activeInteractionTab] || [];
+      const resEl = document.getElementById('interaction-result');
+      if (!items.length) {
+        const noBatchim = ['파', '해'].includes(activeInteractionTab);
+        resEl.innerHTML = `<p class="text-neutral-500">해당하는 ${activeInteractionTab}${noBatchim ? '가' : '이'} 없습니다.</p>`;
+      } else {
+        resEl.innerHTML = `<ul class="space-y-1.5">${items.map(item => `<li class="flex items-start gap-2"><span class="text-amber-500 font-bold">•</span><span>${item}</span></li>`).join('')}</ul>`;
+      }
+    }
+
+    function renderSinsalSection(pillars, sinsal) {
+      const summaryEl = document.getElementById('sinsal-summary-list');
+      if (!sinsal.summary.length) {
+        summaryEl.innerHTML = `<span class="text-neutral-500">해당하는 주요 신살이 없습니다.</span>`;
+      } else {
+        summaryEl.innerHTML = sinsal.summary.map(name =>
+          `<button type="button" data-sinsal="${name}" class="sinsal-trigger hover:underline hover:text-neutral-900 font-medium cursor-pointer">${name}</button>`
+        ).join('<span class="text-neutral-400">, </span>');
+      }
+
+      pillars.forEach((p, idx) => {
+        const stemBox = document.getElementById(`ss-stem-${idx}`);
+        const branchBox = document.getElementById(`ss-branch-${idx}`);
+
+        if (!p) {
+          stemBox.innerHTML = `
+            <div class="h-10 rounded-lg bg-white text-neutral-500 border border-[#E5E3DF] flex items-center justify-center text-[14.5px] font-medium">-</div>
+            <div class="mt-2 text-[12px] text-neutral-400">-</div>`;
+          branchBox.innerHTML = `
+            <div class="h-10 rounded-lg bg-white text-neutral-500 border border-[#E5E3DF] flex items-center justify-center text-[14.5px] font-medium">-</div>
+            <div class="mt-2 text-[12px] text-neutral-400">-</div>`;
+          return;
+        }
+
+        const st = STEMS[p.stem], br = BRANCHES[p.branch];
+        const sList = sinsal.stemMap[idx];
+        const bList = sinsal.branchMap[idx];
+        const sCls = sList.length ? 'bg-[#C8C1B8] text-[#222222] border border-[#C8C1B8]' : 'bg-white text-[#222222] border border-[#E5E2DD]';
+        const bCls = bList.length ? 'bg-[#C8C1B8] text-[#222222] border border-[#C8C1B8]' : 'bg-white text-[#222222] border border-[#E5E2DD]';
+
+        stemBox.innerHTML = `
+          <div class="h-10 rounded-lg ${sCls} flex items-center justify-center text-[14.5px] font-bold tracking-tight">${st.kr}${st.hanja}</div>
+          <div class="mt-2 space-y-1.5 text-[12px] text-neutral-700 leading-tight">
+            ${sList.length ? sList.map(n => `<div><button type="button" data-sinsal="${n}" class="sinsal-trigger hover:underline cursor-pointer">${n}</button></div>`).join('') : '<div class="text-neutral-400">-</div>'}
+          </div>`;
+
+        branchBox.innerHTML = `
+          <div class="h-10 rounded-lg ${bCls} flex items-center justify-center text-[14.5px] font-bold tracking-tight">${br.kr}${br.hanja}</div>
+          <div class="mt-2 space-y-1.5 text-[12px] text-neutral-700 leading-tight">
+            ${bList.length ? bList.map(n => `<div><button type="button" data-sinsal="${n}" class="sinsal-trigger hover:underline cursor-pointer">${n}</button></div>`).join('') : '<div class="text-neutral-400">-</div>'}
+          </div>`;
+      });
+
+      document.querySelectorAll('.sinsal-trigger').forEach(btn => {
+        btn.addEventListener('click', () => openSinsalModal(btn.dataset.sinsal));
+      });
+    }
+
+    function renderDonutSection() {
+      if (!lastRenderData) return;
+      const { pillars, readings } = lastRenderData;
+
+      const ohengRes = computeOhengWithHab(pillars, applyHabOheng);
+      const ohengSlices = ELEMENTS
+        .map((el, i) => ({ key: el, label: el, value: ohengRes.counts[i], color: OHENG_HEX[i] }))
+        .filter(s => s.value > 0)
+        .sort((a, b) => b.value - a.value);
+
+      if (!selectedOhengKey || !ohengSlices.some(s => s.key === selectedOhengKey)) {
+        selectedOhengKey = ohengSlices[0]?.key || '';
+      }
+
+      renderDonutSVG('donut-oheng', ohengSlices, selectedOhengKey, key => {
+        selectedOhengKey = key;
+        renderDonutSection();
+      });
+
+      const activeO = ohengSlices.find(s => s.key === selectedOhengKey) || ohengSlices[0];
+      if (activeO) {
+        const pct = Math.round((activeO.value / ohengRes.total) * 1000) / 10;
+        document.getElementById('donut-oheng-caption').textContent = `${activeO.label} ${activeO.value}개 (${pct}%)`;
+      }
+
+      const habBox = document.getElementById('hab-applied-badges');
+      if (applyHabOheng && ohengRes.appliedNotes.length) {
+        habBox.classList.remove('hidden');
+        habBox.classList.add('flex');
+        habBox.innerHTML = ohengRes.appliedNotes.map(n =>
+          `<span class="text-[11.5px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">${n} 적용</span>`
+        ).join('');
+      } else if (applyHabOheng) {
+        habBox.classList.remove('hidden');
+        habBox.classList.add('flex');
+        habBox.innerHTML = `<span class="text-[11.5px] px-2.5 py-0.5 rounded-full bg-neutral-200/80 text-neutral-600">적용할 인접 합화 변화가 없습니다</span>`;
+      } else {
+        habBox.classList.add('hidden');
+        habBox.classList.remove('flex');
+      }
+
+      const sipRes = computeSipsungDist(pillars);
+      const sipSlices = sipRes.items.map((item, idx) => ({
+        key: item.label, label: item.label, value: item.count,
+        color: SIPSUNG_GRAYSCALE[idx % SIPSUNG_GRAYSCALE.length]
+      }));
+
+      if (!selectedSipsungKey || !sipSlices.some(s => s.key === selectedSipsungKey)) {
+        selectedSipsungKey = sipSlices[0]?.key || '';
+      }
+
+      renderDonutSVG('donut-sipsung', sipSlices, selectedSipsungKey, key => {
+        selectedSipsungKey = key;
+        renderDonutSection();
+      });
+
+      const activeS = sipSlices.find(s => s.key === selectedSipsungKey) || sipSlices[0];
+      if (activeS) {
+        const pct = Math.round((activeS.value / sipRes.total) * 1000) / 10;
+        document.getElementById('donut-sipsung-caption').textContent = `${activeS.label} ${activeS.value}개 (${pct}%)`;
+      }
+
+      document.getElementById('donut-detail-chips').innerHTML = ohengSlices.map(s => {
+        const pct = Math.round((s.value / ohengRes.total) * 1000) / 10;
+        return `
+          <span class="inline-flex items-center gap-1.5 text-[11.5px] px-2.5 py-1 rounded-full bg-white border border-[#eae7e2] text-neutral-700 font-medium">
+            <span class="w-2 h-2 rounded-full" style="background:${s.color}"></span>
+            ${s.label} ${pct}%
+          </span>`;
+      }).join('');
+
+      const luck = ELEMENT_INFO[readings.luckEl];
+      document.getElementById('el-summary').innerHTML = `
+        <p>• <strong>일간 강약:</strong> ${readings.strength} (${ohengRes.total}글자 기준)</p>
+        <p>• <strong>개운 추천 (${luck.name}):</strong> ${luck.color} 계열 · ${luck.dir} 방향 · ${luck.habit}</p>
+      `;
+    }
+
+    function renderReadingTab() {
+      if (!lastRenderData) return;
+      document.querySelectorAll('.rtab-btn').forEach(btn => {
+        const active = btn.dataset.rtab === activeReadingTab;
+        btn.className = active
+          ? 'rtab-btn py-2.5 rounded-xl text-[12.5px] font-bold bg-[#2b2b2b] text-white transition cursor-pointer'
+          : 'rtab-btn py-2.5 rounded-xl text-[12.5px] font-medium bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70 transition cursor-pointer';
+      });
+      document.getElementById('reading-content').innerHTML = lastRenderData.readings.tabs[activeReadingTab] || '';
+    }
+
+    function renderDaeunSection(daeun, birthYear) {
+      document.getElementById('daeun-meta').textContent = `${daeun.forward ? '순행' : '역행'} · 대운수 ${daeun.daeunNum}`;
+      const curYear = new Date().getFullYear();
+      const curAge = curYear - birthYear + 1;
+      const timeline = document.getElementById('daeun-timeline');
+
+      timeline.innerHTML = daeun.list.map(d => {
+        const st = STEMS[d.stem];
+        const br = BRANCHES[d.branch];
+        const isCurrent = curAge >= d.age && curAge < d.age + 10;
+        const borderCls = isCurrent
+          ? 'border-[#f7b727] bg-amber-50/70 ring-1 ring-[#f7b727]/40'
+          : 'border-neutral-200/80 bg-[#f8f8f7]';
+        return `
+          <div class="w-[74px] shrink-0 rounded-2xl border ${borderCls} p-2.5 text-center space-y-1">
+            <div class="text-[12px] font-bold ${isCurrent ? 'text-amber-700' : 'text-neutral-700'}">${d.age}세</div>
+            <div class="text-[10.5px] text-neutral-400 leading-none">${d.startYear}년</div>
+            <div class="text-[11px] text-neutral-500 pt-0.5">${d.stemTg}</div>
+            <div class="py-1.5 rounded-lg ${st.elClass} text-[14.5px] font-bold leading-none">${st.kr}${st.hanja}</div>
+            <div class="py-1.5 rounded-lg ${br.elClass} text-[14.5px] font-bold leading-none">${br.kr}${br.hanja}</div>
+            <div class="text-[11px] text-neutral-500">${d.branchTg}</div>
+          </div>`;
+      }).join('');
+    }
+
+    /* =========================================================================
+       8. MODALS & CLIPBOARD COPY
+       ========================================================================= */
+    function openCharModal(type, charIdx, pillarIdx) {
+      if (!lastRenderData) return;
+      const dayStemIdx = lastRenderData.pillars[1].stem;
+      const pillarNames = ['생시(말년·자녀)', '생일(나·배우자)', '생월(청년·부모·직업)', '생년(초년·조상)'];
+      const badge = document.getElementById('modal-badge');
+
+      if (type === 'stem') {
+        const st = STEMS[charIdx];
+        const tg = pillarIdx === 1 ? '비견' : getTenGod(dayStemIdx, charIdx);
+        badge.className = `w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-[18px] ${st.elClass}`;
+        badge.textContent = `${st.kr}${st.hanja}`;
+        document.getElementById('modal-title').textContent = `${st.kr}(${st.hanja}) · ${st.polarity}${st.el}`;
+        document.getElementById('modal-subtitle').textContent = `${pillarNames[pillarIdx]} 천간 · ${pillarIdx === 1 ? '일간(나)' : tg}`;
+        document.getElementById('modal-body').innerHTML = `
+          <p><strong class="text-neutral-900">물상과 기질:</strong> ${st.meaning}</p>
+          <p><strong class="text-neutral-900">십성(${tg}):</strong> ${TEN_GOD_DESC[tg]}</p>`;
+      } else {
+        const br = BRANCHES[charIdx];
+        const tg = getTenGod(dayStemIdx, br.mainStem);
+        const stage = getTwelveStage(dayStemIdx, charIdx);
+        badge.className = `w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-[18px] ${br.elClass}`;
+        badge.textContent = `${br.kr}${br.hanja}`;
+        document.getElementById('modal-title').textContent = `${br.kr}(${br.hanja}) · ${br.polarity}${br.el} (${br.animal})`;
+        document.getElementById('modal-subtitle').textContent = `${pillarNames[pillarIdx]} 지지 · ${tg} · 12운성 ${stage}`;
+        document.getElementById('modal-body').innerHTML = `
+          <p><strong class="text-neutral-900">기운의 의미:</strong> ${br.meaning}</p>
+          <p><strong class="text-neutral-900">지장간:</strong> ${br.hidden.split('').join(' · ')}</p>
+          <p><strong class="text-neutral-900">십성(${tg}):</strong> ${TEN_GOD_DESC[tg]}</p>`;
+      }
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function openSinsalModal(name) {
+      const info = SINSAL_INFO[name] || { tag: '전통 신살', desc: '사주 원국의 기운 조합으로 나타나는 신살입니다.', tip: '긍정적인 기운으로 활용해 보세요.' };
+      const badge = document.getElementById('modal-badge');
+      badge.className = 'w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-[15px] bg-[#C8C1B8] text-[#222222]';
+      badge.textContent = name.slice(0, 2);
+      document.getElementById('modal-title').textContent = name;
+      document.getElementById('modal-subtitle').textContent = info.tag;
+      document.getElementById('modal-body').innerHTML = `
+        <p><strong class="text-neutral-900">의미와 특징:</strong> ${info.desc}</p>
+        <p><strong class="text-neutral-900">활용 조언:</strong> ${info.tip}</p>`;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function openHabHelpModal() {
+      const badge = document.getElementById('modal-badge');
+      badge.className = 'w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-[18px] bg-neutral-200 text-neutral-800';
+      badge.textContent = '合';
+      document.getElementById('modal-title').textContent = '합에 따른 오행 변화 적용';
+      document.getElementById('modal-subtitle').textContent = '천간합·지지 육합·삼합·방합 반영';
+      document.getElementById('modal-body').innerHTML = `
+        <p>사주 원국에 인접한 <strong>천간합</strong>이나 <strong>지지 육합·삼합·방합</strong>이 형성되면, 원래 글자의 오행이 합쳐져 새로운 오행 기운으로 강하게 작용할 수 있습니다.</p>
+        <p>체크박스를 켜면 합화로 변화된 오행 비율을 도넛 차트에서 즉시 비교해 볼 수 있습니다.</p>`;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function openSinsalHelpModal() {
+      const badge = document.getElementById('modal-badge');
+      badge.className = 'w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-[16px] bg-[#C8C1B8] text-[#222222]';
+      badge.textContent = '神';
+      document.getElementById('modal-title').textContent = '신살 판별 기준 안내';
+      document.getElementById('modal-subtitle').textContent = '주요 17종 전통 신살 적용';
+      document.getElementById('modal-body').innerHTML = `
+        <p><strong>적용 기준:</strong> 정록, 문곡귀인, 태극귀인, 천을귀인, 자오묘유 도화살, 현침살, 괴강살, 천의성, 관귀학관, 화개살, 역마살, 문창귀인, 백호대살, 양인살, 홍염살, 금여록, 귀문관살을 자동 판별합니다.</p>
+        <p>만세력 앱이나 명리 유파에 따라 일부 신살의 적용 범위는 조금씩 다를 수 있습니다.</p>`;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function copyResultSummary() {
+      if (!currentProfile || !lastRenderData) return;
+      const p = currentProfile;
+      const { pillars, sinsal, readings } = lastRenderData;
+      const fmtP = pl => pl ? `${STEMS[pl.stem].kr}${BRANCHES[pl.branch].kr}(${STEMS[pl.stem].hanja}${BRANCHES[pl.branch].hanja})` : '시간모름';
+      const daySt = STEMS[pillars[1].stem], dayBr = BRANCHES[pillars[1].branch];
+      const text = [
+        `[온사주 만세력 요약] ${p.name} (${p.gender})`,
+        `• 생년월일: 양 ${p.year}.${pad2(p.month)}.${pad2(p.day)} ${p.unknownTime ? '시간 모름' : `${pad2(p.hour)}:${pad2(p.minute)} (${p.city})`}`,
+        `• 일주: ${daySt.kr}${dayBr.kr}(${daySt.colorName} ${dayBr.animal})`,
+        `• 사주팔자: 시(${fmtP(pillars[0])}) / 일(${fmtP(pillars[1])}) / 월(${fmtP(pillars[2])}) / 년(${fmtP(pillars[3])})`,
+        `• 주요 신살: ${sinsal.summary.length ? sinsal.summary.join(', ') : '없음'}`,
+        `• 일간 강약: ${readings.strength} · 개운 오행: ${ELEMENT_INFO[readings.luckEl].name}`
+      ].join('\n');
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('만세력 요약이 클립보드에 복사되었습니다.');
+      } catch (err) {
+        showToast('복사에 실패했습니다.');
+      }
+    }
+
+    /* =========================================================================
+       9. INITIALIZATION & EVENT BINDINGS
+       ========================================================================= */
+    function init() {
+      // Populate City Select
+      const citySel = document.getElementById('in-city');
+      citySel.innerHTML = CITIES.map(c => {
+        if (c.lon === null) return `<option value="${c.name}">${c.name}</option>`;
+        const offMin = Math.trunc(Math.round((c.lon - 135) * 240) / 60);
+        return `<option value="${c.name}">${c.name} (지역시 ${offMin}분)</option>`;
+      }).join('');
+
+      // Render Today's Iljin
+      renderTodayIljin();
+
+      // Global Navbar Navigation
+      document.getElementById('nav-brand').addEventListener('click', () => navigateTo('home'));
+      document.getElementById('nav-home').addEventListener('click', () => navigateTo('home'));
+      document.getElementById('nav-result').addEventListener('click', () => { if (currentProfile) navigateTo('result'); });
+      document.getElementById('nav-saved').addEventListener('click', () => navigateTo('saved'));
+      document.getElementById('nav-guide').addEventListener('click', () => navigateTo('guide'));
+      document.getElementById('btn-back-input').addEventListener('click', () => navigateTo('home'));
+      document.getElementById('btn-saved-go-new').addEventListener('click', () => navigateTo('home'));
+
+      // Demo Presets
+      document.getElementById('btn-load-demo').addEventListener('click', () => openProfile(DEMO_PROFILE));
+      document.getElementById('btn-load-demo2').addEventListener('click', () => openProfile(DEMO_PROFILE_2));
+      document.getElementById('btn-load-demo3').addEventListener('click', () => openProfile(DEMO_PROFILE_3));
+
+      // Gender Toggle
+      function setGender(g) {
+        selectedGender = g;
+        const isM = g === '남자';
+        document.getElementById('gender-m').className = isM
+          ? 'py-2.5 rounded-xl border text-[14px] font-semibold transition bg-[#2b2b2b] text-white border-[#2b2b2b] cursor-pointer'
+          : 'py-2.5 rounded-xl border text-[14px] font-semibold transition bg-white text-neutral-600 border-neutral-200 cursor-pointer';
+        document.getElementById('gender-f').className = !isM
+          ? 'py-2.5 rounded-xl border text-[14px] font-semibold transition bg-[#2b2b2b] text-white border-[#2b2b2b] cursor-pointer'
+          : 'py-2.5 rounded-xl border text-[14px] font-semibold transition bg-white text-neutral-600 border-neutral-200 cursor-pointer';
+      }
+      document.getElementById('gender-m').addEventListener('click', () => setGender('남자'));
+      document.getElementById('gender-f').addEventListener('click', () => setGender('여자'));
+
+      // Calendar Toggle
+      document.querySelectorAll('.cal-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCal = btn.dataset.cal;
+          document.querySelectorAll('.cal-btn').forEach(b => {
+            const active = b.dataset.cal === selectedCal;
+            b.className = active
+              ? 'cal-btn py-2.5 rounded-xl border text-[13px] font-semibold transition bg-[#2b2b2b] text-white border-[#2b2b2b] cursor-pointer'
+              : 'cal-btn py-2.5 rounded-xl border text-[13px] font-medium transition bg-white text-neutral-600 border-neutral-200 cursor-pointer';
+          });
+        });
+      });
+
+      // Jasi Toggle
+      document.querySelectorAll('.jasi-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedJasiMode = btn.dataset.jasi;
+          document.querySelectorAll('.jasi-btn').forEach(b => {
+            const active = b.dataset.jasi === selectedJasiMode;
+            b.className = active
+              ? 'jasi-btn py-2.5 px-2 rounded-xl border text-[12px] font-semibold transition bg-[#2b2b2b] text-white border-[#2b2b2b] cursor-pointer'
+              : 'jasi-btn py-2.5 px-2 rounded-xl border text-[12px] font-medium transition bg-white text-neutral-600 border-neutral-200 cursor-pointer';
+          });
+        });
+      });
+
+      // 12-Sijin Select
+      document.getElementById('in-sijin').addEventListener('change', e => {
+        if (!e.target.value) return;
+        const [h, m] = e.target.value.split(':').map(Number);
+        document.getElementById('in-hour').value = h;
+        document.getElementById('in-minute').value = m;
+      });
+
+      // Unknown Time Toggle
+      document.getElementById('in-unknown-time').addEventListener('change', e => {
+        const unknown = e.target.checked;
+        document.getElementById('time-inputs-wrap').classList.toggle('hidden', unknown);
+        document.getElementById('unknown-time-notice').classList.toggle('hidden', !unknown);
+        document.getElementById('city-section').classList.toggle('hidden', unknown);
+      });
+
+      // Form Submit
+      document.getElementById('panel-new').addEventListener('submit', e => {
+        e.preventDefault();
+        const errEl = document.getElementById('form-error');
+        errEl.classList.add('hidden');
+
+        const name = document.getElementById('in-name').value.trim();
+        let year = parseInt(document.getElementById('in-year').value, 10);
+        let month = parseInt(document.getElementById('in-month').value, 10);
+        let day = parseInt(document.getElementById('in-day').value, 10);
+        const unknownTime = document.getElementById('in-unknown-time').checked;
+        const hour = Math.max(0, Math.min(23, parseInt(document.getElementById('in-hour').value, 10) || 0));
+        const minute = Math.max(0, Math.min(59, parseInt(document.getElementById('in-minute').value, 10) || 0));
+        const city = document.getElementById('in-city').value;
+
+        if (!name || isNaN(year) || isNaN(month) || isNaN(day) || year < 1920 || year > 2035 || month < 1 || month > 12 || day < 1 || day > 31) {
+          errEl.textContent = '이름과 올바른 생년월일(1920~2035)을 입력해 주세요.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (selectedCal === 'solar') {
+          if (!isValidSolarDate(year, month, day)) {
+            errEl.textContent = `${year}년 ${month}월 ${day}일은 존재하지 않는 양력 날짜입니다.`;
+            errEl.classList.remove('hidden');
+            return;
+          }
+        } else {
+          const converted = lunarToSolar(year, month, day, selectedCal === 'leap');
+          if (!converted) {
+            errEl.textContent = '해당 음력 날짜(또는 윤달/대소월)가 존재하지 않습니다. 날짜를 확인해 주세요.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          year = converted.year;
+          month = converted.month;
+          day = converted.day;
+        }
+
+        openProfile({
+          id: `p-${Date.now()}`,
+          name,
+          gender: selectedGender,
+          year,
+          month,
+          day,
+          hour,
+          minute,
+          unknownTime,
+          city,
+          useSolarTime: getCityLongitude(city) !== null,
+          jasiMode: selectedJasiMode
+        });
+      });
+
+      // Result Screen Interactions
+      document.getElementById('btn-toggle-solar-time').addEventListener('click', () => {
+        if (!currentProfile || currentProfile.unknownTime || getCityLongitude(currentProfile.city) === null) return;
+        currentProfile.useSolarTime = !currentProfile.useSolarTime;
+        renderResultView();
+        showToast(currentProfile.useSolarTime ? '지역시 보정이 적용되었습니다.' : '지역시 보정이 해제되었습니다.');
+      });
+
+      document.querySelectorAll('.rtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeReadingTab = btn.dataset.rtab;
+          renderReadingTab();
+        });
+      });
+
+      document.getElementById('chk-hab-oheng').addEventListener('change', e => {
+        applyHabOheng = e.target.checked;
+        selectedOhengKey = null;
+        renderDonutSection();
+      });
+
+      document.getElementById('btn-hab-help').addEventListener('click', openHabHelpModal);
+      document.getElementById('btn-sinsal-help').addEventListener('click', openSinsalHelpModal);
+      document.getElementById('btn-copy-summary').addEventListener('click', copyResultSummary);
+
+      document.getElementById('btn-save-profile').addEventListener('click', () => {
+        if (!currentProfile) return;
+        const list = loadSaved();
+        const idx = list.findIndex(x =>
+          x.name === currentProfile.name && x.year === currentProfile.year &&
+          x.month === currentProfile.month && x.day === currentProfile.day &&
+          x.unknownTime === currentProfile.unknownTime && x.hour === currentProfile.hour
+        );
+        const entry = { ...currentProfile, id: idx >= 0 ? list[idx].id : `p-${Date.now()}` };
+        if (idx >= 0) list[idx] = entry; else list.unshift(entry);
+        writeSaved(list);
+        showToast('명식이 저장함에 보관되었습니다.');
+      });
+
+      // Modal Close
+      document.getElementById('btn-close-modal').addEventListener('click', () => document.getElementById('modal-backdrop').classList.add('hidden'));
+      document.getElementById('modal-backdrop').addEventListener('click', e => {
+        if (e.target.id === 'modal-backdrop') document.getElementById('modal-backdrop').classList.add('hidden');
+      });
+
+      renderSavedList();
+      navigateTo('home');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
