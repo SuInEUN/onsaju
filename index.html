@@ -458,6 +458,9 @@
         <!-- RIGHT COLUMN: Detailed Analysis Cards -->
         <div class="lg:col-span-7 space-y-5">
 
+          <!-- [신규] 내 사주는 무슨 사주? (한눈에 보는 사주 정체성) -->
+          <div id="saju-identity-card" class="surface rounded-3xl p-5 sm:p-6 border space-y-4"></div>
+
           <!-- 오늘의 나만의 일운 배너 -->
           <div id="my-today-card" class="surface rounded-3xl p-5 border space-y-3"></div>
 
@@ -524,6 +527,9 @@
             <div id="hab-applied-badges" class="hidden flex-wrap gap-1.5"></div>
             <div id="donut-detail-chips" class="flex flex-wrap gap-1.5"></div>
           </div>
+
+          <!-- [신규] 내 사주 오행(목·화·토·금·수) 완전 해설 -->
+          <div id="oheng-guide-card" class="surface rounded-3xl p-5 border space-y-4"></div>
 
           <!-- [신규] 격국 · 신강/신약 · 용신/희신/기신 & 개운법 -->
           <div class="surface rounded-3xl p-5 border space-y-4">
@@ -2062,6 +2068,7 @@
     let applyHabOheng = false;
     let selectedOhengKey = null;
     let selectedSipsungKey = null;
+    let selectedOhengGuideFilter = 'all';
     let selectedDaeunIdx = 0;
     let selectedSaeunYear = new Date().getFullYear();
     let selectedLoveMonth = new Date().getMonth() + 1;
@@ -2107,7 +2114,12 @@
       setTimeout(() => {
         overlay.classList.add('hidden');
         isLoading = false;
-        onDone();
+        try {
+          onDone();
+        } catch (err) {
+          console.error('분석 화면 렌더링 중 오류:', err);
+          showToast('결과를 표시하는 중 오류가 발생했습니다. 다시 시도해 주세요.');
+        }
       }, steps.length * stepMs + 180);
     }
 
@@ -2237,6 +2249,7 @@
       applyHabOheng = false;
       selectedOhengKey = null;
       selectedSipsungKey = null;
+      selectedOhengGuideFilter = 'all';
       document.getElementById('chk-hab-oheng').checked = false;
 
       // Default Daeun/Saeun to current year
@@ -2368,6 +2381,9 @@
         btn.addEventListener('click', () => openCharModal(btn.dataset.type, +btn.dataset.charIdx, +btn.dataset.pillarIdx));
       });
 
+      // [신규] 내 사주는 무슨 사주? (사주 정체성 카드)
+      renderSajuIdentityCard(pillars, strengthInfo, p);
+
       // [신규] 오늘의 나만의 일운 배너
       document.getElementById('my-today-card').innerHTML = `
         <div class="flex items-center justify-between gap-2">
@@ -2389,9 +2405,9 @@
       renderInteractionSection();
       renderSinsalSection(pillars, sinsal);
       renderDonutSection();
-      renderStrengthYongsin(strengthInfo);
-      renderFortuneTimelines();
-      renderReadingTab();
+      if (typeof renderStrengthYongsin === 'function') renderStrengthYongsin(strengthInfo);
+      if (typeof renderFortuneTimelines === 'function') renderFortuneTimelines();
+      if (typeof renderReadingTab === 'function') renderReadingTab();
     }
 
     function renderInteractionSection() {
@@ -2464,11 +2480,284 @@
         <span class="inline-flex items-center gap-1.5 text-[11.5px] px-2.5 py-1 rounded-full surface border text-sub font-medium">
           <span class="w-2 h-2 rounded-full" style="background:${s.color}"></span>${s.label} ${Math.round(s.value / ohengRes.total * 1000) / 10}%
         </span>`).join('');
+
+      // [신규] 오행(목·화·토·금·수) 완전 해설 카드 동적 연동
+      renderOhengGuideSection();
     }
 
+    // [신규] 카드 A: 내 사주는 무슨 사주? (한눈에 보는 사주 정체성 & 4기둥 쉬운 풀이)
+    function renderSajuIdentityCard(pillars, strengthInfo, profile) {
+      const wrap = document.getElementById('saju-identity-card');
+      if (!wrap) return;
+
+      const dayP = pillars[1];
+      const monthP = pillars[2];
+      const dSt = STEMS[dayP.stem];
+      const dBr = BRANCHES[dayP.branch];
+
+      // 태어난 계절(월지 기준)
+      const mb = monthP.branch;
+      let seasonName = '봄', seasonAdj = '따스한 봄';
+      if ([2, 3, 4].includes(mb)) { seasonName = '봄생'; seasonAdj = mb === 2 ? '초봄' : mb === 3 ? '만개한 봄' : '늦봄'; }
+      else if ([5, 6, 7].includes(mb)) { seasonName = '여름생'; seasonAdj = mb === 5 ? '초여름' : mb === 6 ? '한여름' : '늦여름'; }
+      else if ([8, 9, 10].includes(mb)) { seasonName = '가을생'; seasonAdj = mb === 8 ? '초가을' : mb === 9 ? '깊은 가을' : '늦가을'; }
+      else { seasonName = '겨울생'; seasonAdj = mb === 11 ? '초겨울' : mb === 0 ? '한겨울' : '늦겨울'; }
+
+      // 일간별 쉬운 물상 별명
+      const stemNick = [
+        '곧게 뻗는 큰 나무', '유연한 화초', '따뜻한 태양', '섬세한 등불', '묵직한 큰 산',
+        '비옥한 대지', '단단한 바위산', '정교한 보석', '넓은 바다', '맑은 단비'
+      ][dayP.stem];
+
+      // 오행 분포 유형 판별
+      const counts = computeOhengWithHab(pillars, false).counts;
+      const maxVal = Math.max(...counts);
+      const minVal = Math.min(...counts);
+      const sortedEls = ELEMENTS.map((el, i) => ({ el, cnt: counts[i] })).sort((a, b) => b.cnt - a.cnt);
+      let distType = '오행 균형형';
+      if (maxVal >= 3 && sortedEls[1].cnt >= 2) distType = `${sortedEls[0].el}·${sortedEls[1].el} 중심형`;
+      else if (maxVal >= 3) distType = `${sortedEls[0].el} 기운 특화형`;
+      else if (minVal === 0) distType = `${sortedEls[0].el}·${sortedEls[1].el} 활력형`;
+
+      // 격국 쉬운 설명
+      const gyeokPlain = strengthInfo.gyeokName.split('(')[0];
+      const headline = `${seasonAdj} ${stemNick}의 ${dSt.colorName} ${dBr.animal} · ${gyeokPlain} 사주`;
+
+      const plainOverview = `
+        <strong>${profile.name}님</strong>은 태어난 날의 중심 기운이 <strong>${ELEMENT_INFO[dSt.elIdx].name}</strong>인 <strong>${dSt.kr}${dBr.kr}(${dSt.hanja}${dBr.hanja}) 일주</strong>입니다.
+        ${dSt.meaning} 전체 에너지 균형은 <strong>${strengthInfo.levelName}(${strengthInfo.score}점)</strong>이며, 사회적으로는 <strong>${gyeokPlain}</strong>의 특성이 두드러져 ${strengthInfo.gyeokDesc}
+      `;
+
+      // 사주 4기둥 쉬운 풀이 (년·월·일·시 순서로 표시)
+      const pillarMeta = [
+        { idx: 3, title: '생년 · 초년/뿌리', desc: '조상·가문과 어린 시절의 환경' },
+        { idx: 2, title: '생월 · 청년/사회', desc: '직업·사회생활과 가장 강한 계절 기운' },
+        { idx: 1, title: '생일 · 나/배우자', desc: '나의 본질 성격과 배우자궁의 기운' },
+        { idx: 0, title: '생시 · 말년/결실', desc: '노년운·자녀운과 삶의 최종 결실' }
+      ];
+
+      const pillarCards = pillarMeta.map(m => {
+        const pl = pillars[m.idx];
+        if (!pl) {
+          return `
+            <div class="soft-box rounded-2xl p-3 border space-y-1.5">
+              <div class="text-[11px] font-bold text-muted">${m.title}</div>
+              <div class="inline-flex items-center px-2 py-0.5 rounded-md surface border text-[12px] font-bold text-muted">시간 미상</div>
+              <p class="text-[11.5px] text-muted leading-snug">태어난 시간을 몰라 삼주(년·월·일) 기준으로 풀이합니다.</p>
+            </div>`;
+        }
+        const st = STEMS[pl.stem], br = BRANCHES[pl.branch];
+        const tg = m.idx === 1 ? '나(일간)' : getTenGod(dayP.stem, pl.stem);
+        const brTg = getTenGod(dayP.stem, br.mainStem);
+        return `
+          <div class="soft-box rounded-2xl p-3 border space-y-1.5">
+            <div class="text-[11px] font-bold text-muted">${m.title}</div>
+            <div class="flex items-center gap-1">
+              <span class="px-2 py-0.5 rounded-md ${st.elClass} text-[12px] font-bold">${st.kr}${st.hanja}</span>
+              <span class="px-2 py-0.5 rounded-md ${br.elClass} text-[12px] font-bold">${br.kr}${br.hanja}</span>
+              <span class="text-[10.5px] text-muted ml-0.5">${tg}·${brTg}</span>
+            </div>
+            <p class="text-[11.5px] text-sub leading-snug">${st.el}·${br.el} 기운이 어우러져 ${m.desc}에 힘을 싣습니다.</p>
+          </div>`;
+      }).join('');
+
+      wrap.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="section-underline-title">내 사주는 무슨 사주?</h3>
+            <span class="text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-main">${profile.unknownTime ? '삼주(6글자) 분석' : '사주팔자(8글자) 분석'}</span>
+          </div>
+          <div class="text-[17px] sm:text-[18.5px] font-extrabold text-main leading-snug">${headline}</div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="text-[11.5px] font-bold px-2.5 py-1 rounded-full ${dSt.elClass}">본질: ${ELEMENT_INFO[dSt.elIdx].name} 일간</span>
+            <span class="text-[11.5px] font-semibold px-2.5 py-1 rounded-full soft-box border text-sub">${seasonName} (${seasonAdj})</span>
+            <span class="text-[11.5px] font-semibold px-2.5 py-1 rounded-full soft-box border text-sub">${distType}</span>
+            <span class="text-[11.5px] font-semibold px-2.5 py-1 rounded-full soft-box border text-sub">${strengthInfo.levelName}</span>
+          </div>
+          <p class="text-[13.5px] text-sub soft-box rounded-2xl p-3.5 border leading-relaxed">${plainOverview}</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-[12.5px] font-bold text-main">사주 4기둥(년·월·일·시) 쉬운 풀이</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${pillarCards}</div>
+        </div>
+      `;
+    }
+
+    // [신규] 카드 B: 내 사주 오행(목·화·토·금·수) 완전 해설
+    function renderOhengGuideSection() {
+      const wrap = document.getElementById('oheng-guide-card');
+      if (!wrap || !lastRenderData) return;
+
+      const { pillars, strengthInfo } = lastRenderData;
+      const dayEl = STEMS[pillars[1].stem].elIdx;
+      const ohengRes = computeOhengWithHab(pillars, applyHabOheng);
+      const { counts, total, appliedNotes } = ohengRes;
+
+      // 원국 글자별 오행 위치 수집
+      const posLabels = ['생시', '생일', '생월', '생년'];
+      const locationsByEl = [[], [], [], [], []];
+      pillars.forEach((p, idx) => {
+        if (!p) return;
+        const st = STEMS[p.stem], br = BRANCHES[p.branch];
+        locationsByEl[st.elIdx].push(`${posLabels[idx]} 천간 ${st.kr}(${st.hanja})`);
+        locationsByEl[br.elIdx].push(`${posLabels[idx]} 지지 ${br.kr}(${br.hanja})`);
+      });
+
+      const elMeta = [
+        {
+          elClass: 'el-wood', title: '목(木) · 나무', nature: '성장과 시작, 기획력, 진취적 도전',
+          lack: '새로운 일을 시작할 때 망설임이 생기거나 추진력이 떨어질 수 있습니다. 작은 목표부터 바로 실행하는 습관이 도움이 됩니다.',
+          balanced: '성장 욕구와 기획력이 조화롭게 발휘되어 배움과 도전을 꾸준히 이어가는 건강한 에너지가 됩니다.',
+          strong: '추진력과 아이디어가 매우 풍부합니다. 욕심이 앞서 지치지 않도록 우선순위를 정해 선택과 집중을 해보세요.'
+        },
+        {
+          elClass: 'el-fire', title: '화(火) · 불', nature: '열정과 표현, 화려함, 밝은 소통',
+          lack: '속마음을 표현하는 데 조심스럽거나 에너지가 차분하게 가라앉기 쉽습니다. 따뜻한 대화와 야외 활동으로 활력을 채워 보세요.',
+          balanced: '적당한 열정과 밝은 표현력이 어우러져 주변 사람들에게 호감을 얻고 분위기를 이끄는 힘이 좋습니다.',
+          strong: '열정과 화끈한 추진력이 돋보입니다. 감정이나 페이스가 과열될 때는 잠시 숨을 고르며 차분함을 유지하면 완벽합니다.'
+        },
+        {
+          elClass: 'el-earth', title: '토(土) · 흙', nature: '중심과 신뢰, 포용력, 현실 안정',
+          lack: '마음이 쉽게 흔들리거나 마무리가 느슨해질 수 있습니다. 규칙적인 루틴과 정리정돈으로 생활의 중심을 잡아 보세요.',
+          balanced: '든든한 신뢰감과 포용력이 바탕이 되어 사람들과 안정적인 관계를 맺고 실속을 잘 챙깁니다.',
+          strong: '뚝심과 책임감이 매우 강합니다. 지나친 고집이나 변화에 대한 두려움만 살짝 내려놓으면 큰 그릇으로 성장합니다.'
+        },
+        {
+          elClass: 'el-metal', title: '금(金) · 쇠·보석', nature: '결단과 원칙, 깔끔함, 정확한 실행',
+          lack: '결정을 미루거나 거절을 어려워하는 경향이 생길 수 있습니다. 명확한 기준과 계획표를 세워두면 훨씬 수월해집니다.',
+          balanced: '분명한 판단력과 깔끔한 일 처리 능력이 빛나며, 맺고 끊음이 정확해 신뢰를 얻습니다.',
+          strong: '카리스마와 원칙이 뚜렷하고 전문성이 뛰어납니다. 자신과 타인에게 너무 엄격해지지 않도록 부드러운 여유를 더해 보세요.'
+        },
+        {
+          elClass: 'el-water', title: '수(水) · 물', nature: '지혜와 유연함, 깊은 사색, 적응력',
+          lack: '융통성이 부족해지거나 스트레스를 속으로 쌓기 쉽습니다. 충분한 휴식과 유연한 사고 전환이 큰 도움이 됩니다.',
+          balanced: '상황을 읽는 지혜와 유연한 적응력이 뛰어나 어떤 환경에서도 차분하게 해답을 찾아냅니다.',
+          strong: '깊은 통찰력과 감수성, 두뇌 회전이 탁월합니다. 생각이 너무 많아 실행이 늦어지지 않도록 가볍게 행동으로 옮겨 보세요.'
+        }
+      ];
+
+      // 일간 기준 오행별 십성 그룹 역할
+      const roleByRel = [
+        { group: '비겁(나·주체성·동료)', desc: '나의 자존심, 독립심, 동료와의 협력을 담당합니다.' },
+        { group: '식상(표현력·창의·활동)', desc: '재능 발산, 말과 글, 새로운 결과물을 만드는 힘입니다.' },
+        { group: '재성(재물·현실감각·성과)', desc: '돈의 흐름, 실무 감각, 목표를 현실로 이루는 능력입니다.' },
+        { group: '관성(명예·직장·책임감)', desc: '사회적 지위, 조직 적응력, 원칙과 규율을 뜻합니다.' },
+        { group: '인성(배움·지혜·인덕·휴식)', desc: '학문, 직관력, 주변의 도움과 내면의 회복력입니다.' }
+      ];
+
+      const getStatus = cnt => {
+        if (cnt === 0) return { label: '없음/부족', pillCls: 'bg-rose-500/15 text-rose-600 dark:text-rose-300' };
+        if (cnt === 1) return { label: '적정', pillCls: 'subtle-bg text-sub' };
+        if (cnt === 2) return { label: '안정·핵심', pillCls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' };
+        if (cnt === 3) return { label: '강함·발달', pillCls: 'bg-amber-400/25 text-main' };
+        return { label: '과다·주의', pillCls: 'bg-orange-500/20 text-orange-700 dark:text-orange-300' };
+      };
+
+      // 상단 5오행 필터 바
+      const filterBar = `
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-ogf="all" class="ogf-btn px-3 py-1.5 rounded-xl border text-[12px] transition cursor-pointer ${selectedOhengGuideFilter === 'all' ? 'btn-active font-bold' : 'btn-idle font-medium'}">
+            전체 보기
+          </button>
+          ${ELEMENTS.map((el, i) => {
+            const cnt = counts[i];
+            const pct = Math.round((cnt / total) * 100);
+            const isSel = selectedOhengGuideFilter === String(i);
+            return `
+              <button type="button" data-ogf="${i}" class="ogf-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[12px] transition cursor-pointer ${isSel ? 'btn-active font-bold' : 'btn-idle font-medium'}">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${OHENG_HEX[i]}"></span>
+                <span>${el} ${cnt}개(${pct}%)</span>
+              </button>`;
+          }).join('')}
+        </div>`;
+
+      // 개별 오행 해설 카드 목록
+      const indicesToShow = selectedOhengGuideFilter === 'all' ? [0, 1, 2, 3, 4] : [parseInt(selectedOhengGuideFilter, 10)];
+      const cardsHtml = indicesToShow.map(i => {
+        const cnt = counts[i];
+        const pct = Math.round((cnt / total) * 1000) / 10;
+        const st = getStatus(cnt);
+        const meta = elMeta[i];
+        const rel = (i - dayEl + 5) % 5;
+        const role = roleByRel[rel];
+        const locs = locationsByEl[i];
+        const isYongsin = i === strengthInfo.eokbuEl;
+        const interp = cnt === 0 ? meta.lack : cnt <= 2 ? meta.balanced : meta.strong;
+        const showLuckyTip = cnt === 0 || isYongsin;
+
+        return `
+          <div class="soft-box rounded-2xl p-4 border space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg ${meta.elClass} text-[13px] font-extrabold">${meta.title}</span>
+                ${isYongsin ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F4B62A]/25 text-main">★ 나의 용신</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[12.5px] font-bold text-main">${cnt}개 (${pct}%)</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${st.pillCls}">${st.label}</span>
+              </div>
+            </div>
+
+            <div class="text-[12.5px] text-sub">
+              <span class="font-semibold text-main">기본 성질:</span> ${meta.nature}
+            </div>
+
+            <div class="surface rounded-xl px-3 py-2 border text-[12.5px] text-sub">
+              내 사주에서 <strong>${ELEMENT_INFO[i].name}</strong>는 <strong class="text-main">${role.group}</strong> 역할을 합니다. <span class="text-muted">(${role.desc})</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-[11.5px]">
+              <span class="text-muted font-semibold">원국 위치:</span>
+              ${locs.length
+                ? locs.map(l => `<span class="px-2 py-0.5 rounded-md surface border text-sub font-medium">${l}</span>`).join('')
+                : `<span class="text-muted">원국에 직접 드러난 글자 없음 (지장간·대운/세운에서 보완)</span>`}
+            </div>
+
+            <p class="text-[13px] text-sub leading-relaxed">${interp}</p>
+
+            ${showLuckyTip ? `
+              <div class="text-[12px] text-sub bg-amber-400/10 border border-amber-400/30 rounded-xl px-3 py-2">
+                <strong>💡 보완·개운 팁:</strong> ${ELEMENT_INFO[i].color} 컬러 활용 · ${ELEMENT_INFO[i].habit}
+              </div>` : ''}
+          </div>`;
+      }).join('');
+
+      // 상생·상극 흐름 요약
+      const maxIdx = counts.indexOf(Math.max(...counts));
+      const nextSangsaeng = (maxIdx + 1) % 5;
+      const minIdx = counts.indexOf(Math.min(...counts));
+      const flowSummary = `
+        <div class="soft-box rounded-2xl p-4 border space-y-1.5 text-[13px] text-sub leading-relaxed">
+          <div class="font-bold text-main">내 사주의 오행 상생·상극 흐름 요약</div>
+          <p>• 가장 강한 <strong>${ELEMENT_INFO[maxIdx].name}(${counts[maxIdx]}개)</strong> 기운은 자연스럽게 <strong>${ELEMENT_INFO[nextSangsaeng].name}</strong>으로 흘러가며(상생) 에너지를 키웁니다.</p>
+          <p>• 상대적으로 약한 <strong>${ELEMENT_INFO[minIdx].name}(${counts[minIdx]}개)</strong> 기운과 용신 <strong>${ELEMENT_INFO[strengthInfo.eokbuEl].name}</strong>을 일상에서 의식적으로 채워주면 오행 순환이 훨씬 매끄러워집니다.</p>
+        </div>`;
+
+      wrap.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="section-underline-title">내 사주 오행(목·화·토·금·수) 완전 해설</h3>
+          <span class="text-[11.5px] text-muted font-medium">${applyHabOheng && appliedNotes.length ? '합화 오행 변화 반영됨' : `${total}글자 원국 기준`}</span>
+        </div>
+        ${filterBar}
+        <div class="space-y-3">${cardsHtml}</div>
+        ${flowSummary}
+      `;
+
+      wrap.querySelectorAll('.ogf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedOhengGuideFilter = btn.dataset.ogf;
+          renderOhengGuideSection();
+        });
+      });
+    }
+
+    // 격국 · 신강/신약 · 용신/희신/기신 & 개운법 카드 렌더링
     function renderStrengthYongsin(st) {
+      const targetEl = document.getElementById('strength-yongsin-body');
+      if (!targetEl || !st) return;
       const eok = ELEMENT_INFO[st.eokbuEl], hui = ELEMENT_INFO[st.huisinEl], gi = ELEMENT_INFO[st.gisinEl], johu = ELEMENT_INFO[st.johuEl];
-      document.getElementById('strength-yongsin-body').innerHTML = `
+      targetEl.innerHTML = `
         <div class="soft-box rounded-2xl p-4 border space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[13px] font-bold text-main">일간 강약: ${st.levelName}</span>
